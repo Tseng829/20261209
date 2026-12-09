@@ -1,0 +1,2524 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>法醫女王 UNNATURAL // 非自然死亡原因研究所 UDI LAB</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: 圓潤海報黑體與繁體中文 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=Noto+Sans+TC:wght@500;700;900&family=Nunito:wght@800;900&display=swap"
+    rel="stylesheet"
+  />
+  <!-- React 18 & Babel Standalone (確保單一 HTML 檔案可直接雙擊開啟執行) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #141619;
+      color: #EAE8E3;
+      overflow-x: hidden;
+    }
+    .font-rounded {
+      font-family: 'Nunito', 'M PLUS Rounded 1c', 'Noto Sans TC', sans-serif;
+    }
+    /* 深邃暗底 + 銀白微光空心輪廓字 */
+    .poster-hollow-heavy {
+      color: #181B20;
+      -webkit-text-stroke: 2px #EAE8E3;
+      paint-order: stroke fill;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+    }
+    @media (min-width: 640px) {
+      .poster-hollow-heavy {
+        -webkit-text-stroke: 2.5px #EAE8E3;
+      }
+    }
+    /* 中文標題：深夜霧黑內填 + 暖銀白描邊空心字 */
+    .poster-hollow-cn {
+      color: #181B20;
+      -webkit-text-stroke: 1.8px #E2DFD7;
+      paint-order: stroke fill;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
+    }
+    @media (min-width: 640px) {
+      .poster-hollow-cn {
+        -webkit-text-stroke: 2.2px #E2DFD7;
+      }
+    }
+    /* 自訂捲動條樣式 */
+    ::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #111317;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2F3540;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #E8C55B;
+    }
+  </style>
+</head>
+<body class="bg-[#141619] text-[#EAE8E3] selection:bg-[#E8C55B] selection:text-[#141619]">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useCallback } = React;
+
+    // ========================================================================
+    // INLINE SVG ICONS (取代外部圖示庫，確保離線與單檔完全獨立執行)
+    // ========================================================================
+    const IconPlay = ({ className = 'w-4 h-4' }) => (
+      <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" className={className}>
+        <polygon points="6 4 20 12 6 20 6 4" />
+      </svg>
+    );
+    const IconBookOpen = ({ className = 'w-4 h-4' }) => (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+      </svg>
+    );
+    const IconChevronLeft = ({ className = 'w-4 h-4' }) => (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        <polyline points="15 18 9 12 15 6" />
+      </svg>
+    );
+    const IconChevronRight = ({ className = 'w-4 h-4' }) => (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        <polyline points="9 18 15 12 9 6" />
+      </svg>
+    );
+    const IconFilm = ({ className = 'w-4 h-4' }) => (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18" />
+        <line x1="7" y1="2" x2="7" y2="22" />
+        <line x1="17" y1="2" x2="17" y2="22" />
+        <line x1="2" y1="12" x2="22" y2="12" />
+      </svg>
+    );
+    const IconVolume2 = ({ className = 'w-4 h-4' }) => (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+      </svg>
+    );
+    const IconExternalLink = ({ className = 'w-3.5 h-3.5' }) => (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+        <polyline points="15 3 21 3 21 9" />
+        <line x1="10" y1="14" x2="21" y2="3" />
+      </svg>
+    );
+    const IconTv = ({ className = 'w-5 h-5' }) => (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        <rect x="2" y="7" width="20" height="15" rx="2" ry="2" />
+        <polyline points="17 2 12 7 7 2" />
+      </svg>
+    );
+    const IconCalendar = ({ className = 'w-4 h-4' }) => (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+        <line x1="16" y1="2" x2="16" y2="6" />
+        <line x1="8" y1="2" x2="8" y2="6" />
+        <line x1="3" y1="10" x2="21" y2="10" />
+      </svg>
+    );
+    const IconAward = ({ className = 'w-5 h-5' }) => (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        <circle cx="12" cy="8" r="7" />
+        <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" />
+      </svg>
+    );
+    const IconX = ({ className = 'w-5 h-5' }) => (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
+    );
+    const IconMessageSquare = ({ className = 'w-4 h-4' }) => (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+      </svg>
+    );
+    const IconSend = ({ className = 'w-4 h-4' }) => (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        <line x1="22" y1="2" x2="11" y2="13" />
+        <polygon points="22 2 15 22 11 13 2 9 22 2" />
+      </svg>
+    );
+
+    // ========================================================================
+    // MAGIC UI CUSTOM IMPLEMENTATIONS
+    // ========================================================================
+
+    /**
+     * Magic UI - CoolMode Component (物理重力粒子噴發特效)
+     */
+    const CoolMode = ({ children, options = {} }) => {
+      const containerRef = useRef(null);
+
+      useEffect(() => {
+        const element = containerRef.current;
+        if (!element) return;
+
+        const particleTypes = options.particles || ['✈️', '🍋', '✦', 'UDI'];
+        const particleCount = options.particleCount || 18;
+        const speedHorz = options.speedHorz || 5.8;
+        const speedUp = options.speedUp || 11;
+        const gravity = options.gravity || 0.36;
+
+        let particles = [];
+        let animationFrameId = null;
+
+        let canvasContainer = document.getElementById('magic-ui-cool-mode-layer');
+        if (!canvasContainer) {
+          canvasContainer = document.createElement('div');
+          canvasContainer.id = 'magic-ui-cool-mode-layer';
+          canvasContainer.style.position = 'fixed';
+          canvasContainer.style.top = '0';
+          canvasContainer.style.left = '0';
+          canvasContainer.style.width = '100vw';
+          canvasContainer.style.height = '100vh';
+          canvasContainer.style.pointerEvents = 'none';
+          canvasContainer.style.zIndex = '9999';
+          canvasContainer.style.overflow = 'hidden';
+          document.body.appendChild(canvasContainer);
+        }
+
+        const createParticles = (x, y) => {
+          for (let i = 0; i < particleCount; i++) {
+            const pEl = document.createElement('div');
+            const symbol = particleTypes[Math.floor(Math.random() * particleTypes.length)];
+            const size = Math.floor(Math.random() * 11) + 15;
+
+            pEl.style.position = 'absolute';
+            pEl.style.left = '0px';
+            pEl.style.top = '0px';
+            pEl.style.userSelect = 'none';
+            pEl.style.willChange = 'transform, opacity';
+
+            if (symbol === 'UDI') {
+              pEl.textContent = 'UDI';
+              pEl.style.fontFamily = '"M PLUS Rounded 1c", "Nunito", sans-serif';
+              pEl.style.fontWeight = '900';
+              pEl.style.fontSize = '11px';
+              pEl.style.color = '#141619';
+              pEl.style.backgroundColor = '#E8C55B';
+              pEl.style.border = '1.5px solid #2D323B';
+              pEl.style.borderRadius = '999px';
+              pEl.style.padding = '1px 6px';
+            } else if (symbol === '✈️') {
+              pEl.innerHTML = `<svg width="${size + 4}" height="${size + 4}" viewBox="0 0 28 28" fill="none"><path d="M25 3L2 13L11 16.5L21 7L14 18L21.5 23L25 3Z" fill="#EAE8E3" stroke="#141619" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+            } else if (symbol === '✦') {
+              pEl.textContent = '✦';
+              pEl.style.fontSize = `${size}px`;
+              pEl.style.color = '#E8C55B';
+              pEl.style.webkitTextStroke = '1px #141619';
+            } else {
+              pEl.textContent = symbol;
+              pEl.style.fontSize = `${size}px`;
+            }
+
+            pEl.style.filter = 'drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55))';
+            canvasContainer.appendChild(pEl);
+
+            const angle = Math.random() * Math.PI * 2;
+            const velocity = Math.random() * speedHorz + 1.5;
+
+            particles.push({
+              el: pEl,
+              x: x - size / 2,
+              y: y - size / 2,
+              vx: Math.cos(angle) * velocity,
+              vy: -(Math.random() * speedUp + 4.2),
+              rotation: Math.random() * 360,
+              vRot: (Math.random() - 0.5) * 13,
+              alpha: 1,
+              decay: Math.random() * 0.014 + 0.012,
+              scale: Math.random() * 0.3 + 0.9,
+            });
+          }
+
+          if (!animationFrameId) {
+            updateParticles();
+          }
+        };
+
+        const updateParticles = () => {
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += gravity;
+            p.rotation += p.vRot;
+            p.alpha -= p.decay;
+
+            if (p.alpha <= 0) {
+              p.el.remove();
+              particles.splice(i, 1);
+            } else {
+              p.el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) rotate(${p.rotation}deg) scale(${p.scale})`;
+              p.el.style.opacity = p.alpha.toFixed(2);
+            }
+          }
+
+          if (particles.length > 0) {
+            animationFrameId = requestAnimationFrame(updateParticles);
+          } else {
+            animationFrameId = null;
+          }
+        };
+
+        const handleTrigger = (e) => {
+          let clientX, clientY;
+          if (e.touches && e.touches.length > 0) {
+            clientX = e.touches[0].clientX;
+            clientY = e.touches[0].clientY;
+          } else if (e.clientX !== undefined) {
+            clientX = e.clientX;
+            clientY = e.clientY;
+          } else {
+            const rect = element.getBoundingClientRect();
+            clientX = rect.left + rect.width / 2;
+            clientY = rect.top + rect.height / 2;
+          }
+          createParticles(clientX, clientY);
+        };
+
+        element.addEventListener('click', handleTrigger);
+        element.addEventListener('touchstart', handleTrigger, { passive: true });
+
+        return () => {
+          element.removeEventListener('click', handleTrigger);
+          element.removeEventListener('touchstart', handleTrigger);
+          if (animationFrameId) cancelAnimationFrame(animationFrameId);
+          particles.forEach((p) => p.el.remove());
+        };
+      }, [options.particles, options.particleCount, options.speedHorz, options.speedUp, options.gravity]);
+
+      return (
+        <span ref={containerRef} className="inline-block cursor-pointer">
+          {children}
+        </span>
+      );
+    };
+
+    /**
+     * Magic UI - BlurFade Component
+     */
+    const BlurFade = ({ children, delay = 0, className = '' }) => {
+      const [isVisible, setIsVisible] = useState(false);
+      const ref = useRef(null);
+
+      useEffect(() => {
+        const observer = new IntersectionObserver(
+          ([entry]) => {
+            if (entry.isIntersecting) {
+              setIsVisible(true);
+              observer.disconnect();
+            }
+          },
+          { threshold: 0.1 }
+        );
+        if (ref.current) observer.observe(ref.current);
+        return () => observer.disconnect();
+      }, []);
+
+      return (
+        <div
+          ref={ref}
+          style={{ transitionDelay: `${delay}ms` }}
+          className={`transition-all duration-700 ease-out ${
+            isVisible ? 'opacity-100 blur-0 translate-y-0' : 'opacity-0 blur-xs translate-y-5'
+          } ${className}`}
+        >
+          {children}
+        </div>
+      );
+    };
+
+    /**
+     * Magic UI - BorderBeam Component
+     */
+    const BorderBeam = ({ colorFrom = '#E8C55B', colorTo = '#4A5568', duration = 8, innerBg = 'bg-[#1B1E23]' }) => {
+      return (
+        <div className="pointer-events-none absolute inset-0 rounded-[inherit] overflow-hidden">
+          <div
+            className="absolute inset-[-100%] animate-spin"
+            style={{
+              animationDuration: `${duration}s`,
+              background: `conic-gradient(from 0deg, transparent 0%, transparent 72%, ${colorFrom} 85%, ${colorTo} 95%, transparent 100%)`,
+            }}
+          />
+          <div className={`absolute inset-[1.5px] rounded-[inherit] ${innerBg}`} />
+        </div>
+      );
+    };
+
+    /**
+     * Magic UI - PixelImage Component (4x6 像素格柵顯影動畫特效)
+     */
+    const PixelImage = ({
+      src,
+      customGrid = { rows: 4, cols: 6 },
+      grayscaleAnimation = true,
+      className = '',
+      alt = 'UDI Forensic Evidence Image',
+    }) => {
+      const { rows = 4, cols = 6 } = customGrid;
+      const [revealed, setRevealed] = useState(false);
+      const [colorReady, setColorReady] = useState(false);
+      const containerRef = useRef(null);
+
+      const triggerReveal = useCallback(() => {
+        setRevealed(false);
+        setColorReady(false);
+        requestAnimationFrame(() => {
+          setTimeout(() => setRevealed(true), 60);
+          if (grayscaleAnimation) {
+            setTimeout(() => setColorReady(true), 780);
+          } else {
+            setColorReady(true);
+          }
+        });
+      }, [grayscaleAnimation]);
+
+      useEffect(() => {
+        const observer = new IntersectionObserver(
+          ([entry]) => {
+            if (entry.isIntersecting) {
+              triggerReveal();
+              observer.disconnect();
+            }
+          },
+          { threshold: 0.2 }
+        );
+        if (containerRef.current) observer.observe(containerRef.current);
+        return () => observer.disconnect();
+      }, [triggerReveal]);
+
+      const cells = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const delay = ((r * 13 + c * 29) % (rows * cols)) * 35;
+          cells.push({ r, c, delay });
+        }
+      }
+
+      return (
+        <div
+          ref={containerRef}
+          onClick={triggerReveal}
+          title="點擊重新執行像素鑑識顯影"
+          className={`group relative cursor-pointer overflow-hidden rounded-xl border border-white/12 bg-[#111317] select-none ${className}`}
+        >
+          <img
+            src={src}
+            alt={alt}
+            className={`block h-full w-full object-cover transition-all duration-1000 ${
+              grayscaleAnimation && !colorReady ? 'grayscale contrast-125' : 'grayscale-0 contrast-100'
+            }`}
+          />
+          <div
+            className="pointer-events-none absolute inset-0 grid"
+            style={{
+              gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
+              gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+            }}
+          >
+            {cells.map((cell, idx) => (
+              <div
+                key={idx}
+                style={{
+                  transitionDelay: `${cell.delay}ms`,
+                  opacity: revealed ? 0 : 1,
+                  transform: revealed ? 'scale(0.82)' : 'scale(1.02)',
+                }}
+                className="border-[0.5px] border-white/10 bg-[#14171D] transition-all duration-500 ease-out"
+              />
+            ))}
+          </div>
+          <div className="pointer-events-none absolute bottom-2.5 right-2.5 rounded-full border border-[#E8C55B]/45 bg-[#111317]/85 px-2.5 py-0.5 font-rounded text-[10px] font-black text-[#E8C55B] backdrop-blur-xs opacity-80 group-hover:opacity-100">
+            PIXEL SCAN 4×6 // 點擊重播顯影
+          </div>
+        </div>
+      );
+    };
+
+    /**
+     * Magic UI - SpotlightSection Component (滑鼠跟隨琥珀黃光探照燈)
+     */
+    const SpotlightSection = ({
+      id,
+      children,
+      className = '',
+      spotlightColor = 'rgba(232, 197, 91, 0.14)',
+      radius = 680,
+    }) => {
+      const sectionRef = useRef(null);
+      const [coords, setCoords] = useState({ x: -1000, y: -1000 });
+      const [isHovered, setIsHovered] = useState(false);
+
+      const handleMouseMove = (e) => {
+        if (!sectionRef.current) return;
+        const rect = sectionRef.current.getBoundingClientRect();
+        setCoords({
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top,
+        });
+      };
+
+      return (
+        <section
+          id={id}
+          ref={sectionRef}
+          onMouseMove={handleMouseMove}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          className={`relative overflow-hidden ${className}`}
+        >
+          <div
+            className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-500"
+            style={{
+              opacity: isHovered ? 1 : 0,
+              background: `radial-gradient(${radius}px circle at ${coords.x}px ${coords.y}px, ${spotlightColor}, transparent 70%)`,
+            }}
+          />
+          {children}
+        </section>
+      );
+    };
+
+    /**
+     * Magic UI - MagicCard Component
+     */
+    const MagicCard = ({
+      children,
+      className = '',
+      onClick,
+      spotlightColor = 'rgba(232, 197, 91, 0.24)',
+    }) => {
+      const cardRef = useRef(null);
+      const [coords, setCoords] = useState({ x: -500, y: -500 });
+      const [isHovered, setIsHovered] = useState(false);
+
+      const handleMouseMove = (e) => {
+        if (!cardRef.current) return;
+        const rect = cardRef.current.getBoundingClientRect();
+        setCoords({
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top,
+        });
+      };
+
+      return (
+        <div
+          ref={cardRef}
+          onClick={onClick}
+          onMouseMove={handleMouseMove}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          className={`relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#232831]/90 via-[#1B1E24]/95 to-[#14171C] backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_16px_38px_rgba(0,0,0,0.65)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#E8C55B]/45 hover:shadow-[inset_0_1px_0_rgba(232,197,91,0.3),0_20px_46px_rgba(0,0,0,0.8),0_0_28px_rgba(232,197,91,0.1)] ${className}`}
+        >
+          <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#E8C55B]/45 to-transparent" />
+          <div
+            className="pointer-events-none absolute -inset-px transition-opacity duration-300"
+            style={{
+              opacity: isHovered ? 1 : 0,
+              background: `radial-gradient(460px circle at ${coords.x}px ${coords.y}px, ${spotlightColor}, transparent 72%)`,
+            }}
+          />
+          <div className="relative z-10 h-full">{children}</div>
+        </div>
+      );
+    };
+
+    /**
+     * 橫式可自動播放且支援手動滑動名言卡片列
+     */
+    const Marquee = ({ items }) => {
+      const trackRef = useRef(null);
+      const [activeIndex, setActiveIndex] = useState(0);
+      const [isPaused, setIsPaused] = useState(false);
+
+      const goToSlide = useCallback(
+        (index) => {
+          const track = trackRef.current;
+          if (!track || !items.length) return;
+          const targetIndex = (index + items.length) % items.length;
+          const cardEl = track.children[targetIndex];
+          if (cardEl) {
+            track.scrollTo({
+              left: cardEl.offsetLeft - track.offsetLeft,
+              behavior: 'smooth',
+            });
+          }
+          setActiveIndex(targetIndex);
+        },
+        [items.length]
+      );
+
+      useEffect(() => {
+        if (isPaused || items.length <= 1) return;
+        const timer = setInterval(() => {
+          goToSlide(activeIndex + 1);
+        }, 4000);
+        return () => clearInterval(timer);
+      }, [activeIndex, isPaused, items.length, goToSlide]);
+
+      const handleScroll = () => {
+        const track = trackRef.current;
+        if (!track) return;
+        const children = Array.from(track.children);
+        let closestIdx = 0;
+        let minDiff = Infinity;
+        children.forEach((child, idx) => {
+          const diff = Math.abs(child.offsetLeft - track.offsetLeft - track.scrollLeft);
+          if (diff < minDiff) {
+            minDiff = diff;
+            closestIdx = idx;
+          }
+        });
+        if (closestIdx !== activeIndex) {
+          setActiveIndex(closestIdx);
+        }
+      };
+
+      return (
+        <div
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onTouchStart={() => setIsPaused(true)}
+          onTouchEnd={() => setIsPaused(false)}
+          className="relative w-full border-y border-white/10 bg-gradient-to-b from-[#101216] via-[#14171D] to-[#0E1014] py-8 shadow-[inset_0_12px_32px_rgba(0,0,0,0.65)]"
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-2.5 text-xs font-black tracking-wider text-[#C7C3BA]">
+                <span
+                  className={`inline-block h-2.5 w-2.5 rounded-full transition-all ${
+                    isPaused
+                      ? 'bg-[#A4A19A]'
+                      : 'bg-[#E8C55B] shadow-[0_0_10px_rgba(232,197,91,0.75)] animate-pulse'
+                  }`}
+                />
+                <span>
+                  UDI ARCHIVE QUOTES // {isPaused ? '已暫停（可自由左右滑動）' : '自動輪播中・可左右滑動切換'}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="hidden sm:flex items-center gap-1.5 mr-1">
+                  {items.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => goToSlide(idx)}
+                      aria-label={`跳至第 ${idx + 1} 句名言`}
+                      className={`h-2 rounded-full transition-all ${
+                        activeIndex === idx
+                          ? 'w-6 bg-[#E8C55B] shadow-[0_0_8px_rgba(232,197,91,0.6)]'
+                          : 'w-2 bg-white/25 hover:bg-white/45'
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => goToSlide(activeIndex - 1)}
+                    aria-label="上一句名言"
+                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-gradient-to-b from-[#232832] to-[#171A20] text-[#EAE8E3] shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] hover:border-[#E8C55B] hover:text-[#E8C55B] transition-all"
+                  >
+                    <IconChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => goToSlide(activeIndex + 1)}
+                    aria-label="下一句名言"
+                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-gradient-to-b from-[#232832] to-[#171A20] text-[#EAE8E3] shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] hover:border-[#E8C55B] hover:text-[#E8C55B] transition-all"
+                  >
+                    <IconChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div
+              ref={trackRef}
+              onScroll={handleScroll}
+              className="flex gap-5 overflow-x-auto pb-3 pt-1 snap-x snap-mandatory scroll-smooth"
+            >
+              {items.map((quote, idx) => (
+                <div
+                  key={idx}
+                  onClick={() => goToSlide(idx)}
+                  className={`snap-start shrink-0 w-[85vw] sm:w-[440px] lg:w-[480px] cursor-pointer flex items-center gap-5 rounded-2xl border p-5 sm:p-6 transition-all duration-300 ${
+                    activeIndex === idx
+                      ? 'border-[#E8C55B]/55 bg-gradient-to-br from-[#272C36]/95 via-[#1D2128]/95 to-[#15171C] shadow-[inset_0_1px_0_rgba(232,197,91,0.22),0_14px_32px_rgba(0,0,0,0.65)]'
+                      : 'border-white/10 bg-gradient-to-br from-[#232730]/80 via-[#1B1E24]/85 to-[#15171C] opacity-85 hover:opacity-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_12px_28px_rgba(0,0,0,0.5)]'
+                  }`}
+                >
+                  <div className="shrink-0 flex flex-col items-center justify-center rounded-xl border border-white/10 bg-gradient-to-b from-[#1A1D24] to-[#111317] px-3.5 py-3 text-center min-w-[90px] shadow-[inset_0_1px_0_rgba(232,197,91,0.2)]">
+                    <span className="font-rounded text-[10px] font-black tracking-widest text-[#E8C55B]">
+                      QUOTE 0{idx + 1}
+                    </span>
+                    <span className="mt-1 text-xs font-black text-[#EAE8E3]">
+                      {quote.speaker}
+                    </span>
+                  </div>
+                  <p className="text-base sm:text-[17px] font-bold text-[#EAE8E3] leading-relaxed">
+                    「{quote.text}」
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    /**
+     * Magic UI - NumberTicker Component
+     */
+    const NumberTicker = ({ value, decimals = 0, suffix = '' }) => {
+      const [displayValue, setDisplayValue] = useState(0);
+      const [started, setStarted] = useState(false);
+      const ref = useRef(null);
+
+      useEffect(() => {
+        const observer = new IntersectionObserver(
+          ([entry]) => {
+            if (entry.isIntersecting) {
+              setStarted(true);
+              observer.disconnect();
+            }
+          },
+          { threshold: 0.2 }
+        );
+        if (ref.current) observer.observe(ref.current);
+        return () => observer.disconnect();
+      }, []);
+
+      useEffect(() => {
+        if (!started) return;
+        let startTime = null;
+        const duration = 1200;
+
+        const animate = (now) => {
+          if (!startTime) startTime = now;
+          const progress = Math.min((now - startTime) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          setDisplayValue(eased * value);
+          if (progress < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            setDisplayValue(value);
+          }
+        };
+
+        const id = requestAnimationFrame(animate);
+        return () => cancelAnimationFrame(id);
+      }, [started, value]);
+
+      return (
+        <span ref={ref} className="font-rounded font-black tabular-nums">
+          {displayValue.toFixed(decimals)}
+          {suffix}
+        </span>
+      );
+    };
+
+    /**
+     * Magic UI - KineticText Component
+     */
+    const KineticText = ({ text, className = '', charClassName = '' }) => {
+      const [hoveredIdx, setHoveredIdx] = useState(null);
+
+      return (
+        <span
+          className={`inline-flex flex-wrap items-baseline select-none ${className}`}
+          onMouseLeave={() => setHoveredIdx(null)}
+        >
+          {Array.from(text).map((char, idx) => {
+            const dist = hoveredIdx === null ? 99 : Math.abs(hoveredIdx - idx);
+            let transform = 'translateY(0px) scale(1)';
+            if (dist === 0) {
+              transform = 'translateY(-6px) scale(1.08) rotate(-2deg)';
+            } else if (dist === 1) {
+              transform = 'translateY(-3px) scale(1.03) rotate(1deg)';
+            }
+
+            return (
+              <span
+                key={idx}
+                onMouseEnter={() => setHoveredIdx(idx)}
+                style={{ transform }}
+                className={`inline-block transition-transform duration-200 ease-out ${charClassName}`}
+              >
+                {char === ' ' ? '\u00A0' : char}
+              </span>
+            );
+          })}
+        </span>
+      );
+    };
+
+    // ========================================================================
+    // POSTER SIGNATURE TYPOGRAPHY & GRAPHIC COMPONENTS
+    // ========================================================================
+
+    const PosterUnnaturalWordmark = ({ sizeClass = 'text-5xl sm:text-7xl lg:text-[92px]' }) => {
+      const letters = [
+        { char: 'U', hollow: false },
+        { char: 'N', hollow: false },
+        { char: 'N', hollow: true },
+        { char: 'A', hollow: true },
+        { char: 'T', hollow: true },
+        { char: 'U', hollow: false },
+        { char: 'R', hollow: true },
+        { char: 'A', hollow: true },
+        { char: 'L', hollow: false },
+      ];
+
+      return (
+        <div
+          aria-label="UNNATURAL"
+          className={`font-rounded font-black leading-none tracking-[0.04em] select-none flex flex-wrap items-center ${sizeClass}`}
+        >
+          {letters.map((item, idx) => (
+            <span
+              key={idx}
+              className={
+                item.hollow
+                  ? 'poster-hollow-heavy inline-block transition-transform duration-300 hover:-translate-y-1'
+                  : 'text-[#EAE8E3] inline-block transition-transform duration-300 hover:-translate-y-1 drop-shadow-[0_4px_14px_rgba(0,0,0,0.6)]'
+              }
+            >
+              {item.char}
+            </span>
+          ))}
+        </div>
+      );
+    };
+
+    const PosterSectionHeading = ({ sectionCode, solidPrefix, hollowSuffix, subtitle }) => {
+      return (
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4 border-b border-[#2F343D] pb-5">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#E8C55B]/40 bg-[#E8C55B]/12 px-3.5 py-1 text-xs font-black tracking-wider text-[#E8C55B] mb-2.5">
+              <span>{sectionCode}</span>
+            </div>
+            <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-[#EAE8E3] leading-tight">
+              <span>{solidPrefix}</span>
+              <KineticText
+                text={hollowSuffix}
+                className="ml-1.5 tracking-[-0.03em]"
+                charClassName="poster-hollow-cn"
+              />
+            </h2>
+          </div>
+          {subtitle && (
+            <p className="max-w-md text-sm font-medium text-[#A4A19A] leading-relaxed">{subtitle}</p>
+          )}
+        </div>
+      );
+    };
+
+    // Inline SVG 鑑識證物檔案插畫（作為 PixelImage 的無外部依賴高清圖片來源）
+    const UDI_FORENSIC_ILLUSTRATION_URI = (() => {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+        <defs>
+          <radialGradient id="lamp" cx="68%" cy="28%" r="65%">
+            <stop offset="0%" stop-color="#E8C55B" stop-opacity="0.38"/>
+            <stop offset="55%" stop-color="#252C38" stop-opacity="0.75"/>
+            <stop offset="100%" stop-color="#111317" stop-opacity="1"/>
+          </radialGradient>
+        </defs>
+        <rect width="600" height="400" fill="#111317"/>
+        <rect width="600" height="400" fill="url(#lamp)"/>
+        <g stroke="#2D333E" stroke-width="1">
+          <line x1="0" y1="80" x2="600" y2="80"/>
+          <line x1="0" y1="160" x2="600" y2="160"/>
+          <line x1="0" y1="240" x2="600" y2="240"/>
+          <line x1="0" y1="320" x2="600" y2="320"/>
+          <line x1="120" y1="0" x2="120" y2="400"/>
+          <line x1="240" y1="0" x2="240" y2="400"/>
+          <line x1="360" y1="0" x2="360" y2="400"/>
+          <line x1="480" y1="0" x2="480" y2="400"/>
+        </g>
+        <!-- 鑑識顯微標靶圈 -->
+        <circle cx="300" cy="200" r="118" fill="none" stroke="#E8C55B" stroke-width="2" stroke-dasharray="8 6" opacity="0.75"/>
+        <circle cx="300" cy="200" r="78" fill="rgba(232,197,91,0.08)" stroke="#EAE8E3" stroke-width="1.5"/>
+        <!-- 紅色金魚線索 -->
+        <ellipse cx="290" cy="200" rx="34" ry="21" fill="#A63A46" stroke="#111317" stroke-width="2.5"/>
+        <polygon points="322,200 352,178 342,200 352,222" fill="#A63A46" stroke="#111317" stroke-width="2.5"/>
+        <circle cx="272" cy="195" r="3" fill="#EAE8E3"/>
+        <!-- 檸檬切片 -->
+        <circle cx="435" cy="115" r="32" fill="#E8C55B" stroke="#111317" stroke-width="2.5"/>
+        <circle cx="435" cy="115" r="24" fill="#F5F3EE" stroke="#111317" stroke-width="1.5"/>
+        <!-- 紙飛機 -->
+        <path d="M195 105 L125 128 L152 138 L184 115 L162 142 L182 154 Z" fill="#EAE8E3" stroke="#111317" stroke-width="2"/>
+        <!-- 標籤字樣 -->
+        <rect x="34" y="32" width="142" height="28" rx="14" fill="#181B21" stroke="#E8C55B" stroke-width="1.5"/>
+        <text x="105" y="50" fill="#E8C55B" font-family="sans-serif" font-weight="900" font-size="12" text-anchor="middle">UDI LAB // EVIDENCE</text>
+        <text x="300" y="356" fill="#C7C3BA" font-family="sans-serif" font-weight="800" font-size="13" text-anchor="middle" letter-spacing="2">UNNATURAL DEATH INVESTIGATION</text>
+      </svg>`;
+      return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+    })();
+
+    // ========================================================================
+    // DRAMA DATA (法醫女王完整資料集)
+    // ========================================================================
+
+    const FAMOUS_QUOTES = [
+      { text: '法醫學，是為了未來的學問。', speaker: '三澄美琴' },
+      { text: '有時間絕望，不如去吃美食睡個好覺！', speaker: '三澄美琴' },
+      { text: '絕不允許「不自然死亡」被草率結案。', speaker: 'UDI Lab 宗旨' },
+      { text: '人無論何時何地，只要切開剝皮，就只是一塊肉而已。', speaker: '中堂系' },
+      { text: '殺了人的人，連被原諒的資格都沒有，只能在餘生中背負罪孽。', speaker: '中堂系' },
+      { text: '所謂的奇蹟，並不是不會發生，只是還沒發生而已。', speaker: '神倉保夫' },
+    ];
+
+    const CORE_FEATURED_QUOTES = [
+      {
+        id: 'q-mikoto',
+        speaker: '三澄 美琴',
+        episode: 'EP.01 // 無名之毒',
+        accentBg: 'bg-[#E8C55B] text-[#141619]',
+        jpText: '法医学は、未来のための仕事です。',
+        zhText: '法醫學，是為了未來的學問。',
+        note: '面對未知致命病毒與網路獵巫，美琴在記者會上堅定道出解剖的真正意義——查明死因不是為了追悼過去，而是為了拯救未來的生命。',
+      },
+      {
+        id: 'q-nakado',
+        speaker: '中堂 系',
+        episode: 'EP.10 // 旅途的終點',
+        accentBg: 'bg-[#2B313B] text-[#EAE8E3] border border-[#47505E]',
+        jpText: '許されると思うな。生きている限り、罪を背負え。',
+        zhText: '別以為能被原諒，只要還活著，就給我背負罪孽。',
+        note: '歷經八年追尋戀人被害真相，中堂最終選擇用科學證據將兇手送上法庭，以法律與良知的審判取代私刑復仇。',
+      },
+      {
+        id: 'q-kamikura',
+        speaker: '神倉 保夫',
+        episode: 'EP.06 // 不是朋友',
+        accentBg: 'bg-[#8F3542] text-[#F5F3EE]',
+        jpText: '奇跡というのは、起きないから奇跡と言うんですよ。',
+        zhText: '所謂的奇蹟，正是因為不會輕易發生，才叫做奇蹟。',
+        note: '在制度高牆與經費壓力下，神倉所長始終默默守護著 UDI 團隊，用最溫柔的現實主義承接每一個被遺漏的聲音。',
+      },
+    ];
+
+    const EPISODE_HIGHLIGHTS = [
+      {
+        ep: 'EP.01',
+        code: 'CASE NO. UDI-0112',
+        stamp: '死因究明済',
+        title: '無名之毒（名前のない毒）',
+        quote: '「如果連死因都不知道，活著的人該如何面對明天？」',
+        summary:
+          '一對中年夫婦前來 UDI 委託解剖突然猝死的獨子。警方認定為缺血性心臟病，但美琴卻在遺體上發現不尋常的腎臟病變，進而追查出致命的未知新型冠狀病毒，以及網路輿論獵巫背後的殘酷真相。',
+        theme: '感染症危機 ・ 網路輿論與真相',
+        forensicKey: '腎臟組織病理切片 ・ 未知病毒株比對',
+      },
+      {
+        ep: 'EP.04',
+        code: 'CASE NO. UDI-0202',
+        stamp: '過勞認定',
+        title: '為了誰而工作（誰がために働く）',
+        quote: '「幸福蜂蜜蛋糕，原本是為了讓人露出笑容才做的點心啊。」',
+        summary:
+          '一名在黑心「幸福蜂蜜蛋糕」工廠工作的父親騎車發生車禍身亡。究竟是過勞疲勞駕駛、醫療疏失，還是工廠隱匿工傷？美琴與東海林在暴雨夜中重演現場，還原死者生前最後的溫柔。',
+        theme: '職場過勞 ・ 勞動尊嚴 ・ 父愛',
+        forensicKey: '硬腦膜下血腫時間推算 ・ 機車煞車痕鑑識',
+      },
+      {
+        ep: 'EP.07',
+        code: 'CASE NO. UDI-0223',
+        stamp: '緊急直播',
+        title: '殺人遊戲（殺人遊戯）',
+        quote: '「你就算死掉，那些欺負你的人也不會感到愧疚，只會繼續笑著活下去。」',
+        summary:
+          '美琴的手機收到一則神祕直播連結，一名高中生聲稱自己殺了人，並向法醫美琴下戰帖：「猜不中死因，人質就會死」。一場與時間賽跑的遠端法醫推理與校園霸凌救贖就此展開。',
+        theme: '校園霸凌 ・ 復仇與自我救贖',
+        forensicKey: '直播畫面創傷形態判讀 ・ 失血量估算',
+      },
+      {
+        ep: 'EP.10',
+        code: 'CASE NO. UDI-0316',
+        stamp: '最終判決',
+        title: '旅途的終點（旅の終わり）',
+        quote: '「你的絕望，只有你自己能夠終結。」',
+        summary:
+          '貫穿全劇的「紅色金魚」連環殺人案迎來最終審判。面對沒有決定性物證、企圖逃脫法律制裁的真兇，美琴與中堂賭上法醫的尊嚴展開法庭攻防，為所有無聲的亡者討回公道。',
+        theme: '司法正義 ・ 創傷和解 ・ 法醫學的未來',
+        forensicKey: '口腔內黏膜痕跡鑑定 ・ 福馬林保存證物',
+      },
+    ];
+
+    const CAST_MEMBERS = [
+      {
+        id: 'mikoto',
+        name: '石原聰美',
+        jpName: '石原 さとみ',
+        character: '三澄 美琴',
+        role: 'UDI Lab 執刀法醫',
+        badge: 'UDI-01 // PATHOLOGIST',
+        stampText: '三澄班',
+        uniformColor: 'bg-white text-[#111111]',
+        quote: '「與其有時間絕望，不如去吃美食睡個好覺！」',
+        shortBio:
+          '擁有解剖超過 1,500 具遺體經驗的資深法醫。冷靜理智、食量驚人且充滿同理心，堅信查明死因能拯救未來的生命。',
+        bio: '擁有解剖超過 1,500 具遺體經驗的資深法醫。性格冷靜理智、食量驚人且充滿同理心。幼年曾經歷全家燒炭自殺事件並成為唯一倖存者，因此對「不自然死亡」抱持無比執著，堅信查明死因能拯救未來的生命。',
+        specialties: ['死因究明解剖', '微物跡證分析', '天丼美食療癒'],
+        iconSymbol: '🔬',
+      },
+      {
+        id: 'nakado',
+        name: '井浦新',
+        jpName: '井浦 新',
+        character: '中堂 系',
+        role: 'UDI Lab 執刀法醫',
+        badge: 'UDI-02 // PATHOLOGIST',
+        stampText: '中堂班',
+        uniformColor: 'bg-[#1E2226] text-white',
+        quote: '「不許在沒有得到允許的情況下死去。」',
+        shortBio:
+          '解剖經驗高達 3,000 具的天才法醫，毒舌傲慢卻擁有無人能及的專業洞察力，多年來暗中追查「紅色金魚」連環殺人案真兇。',
+        bio: '解剖經驗高達 3,000 具的天才法醫，但脾氣暴躁、毒舌傲慢，經常把新人嚇跑。之所以留在 UDI，是為了親自解剖並追查 8 年前遭殺害的戀人「糀谷夕希子」遺體口中「紅色金魚」印記的真兇。',
+        specialties: ['超高速精準解剖', '創傷形態學', '紅色金魚追蹤'],
+        iconSymbol: '🐠',
+      },
+      {
+        id: 'rokuro',
+        name: '窪田正孝',
+        jpName: '窪田 正孝',
+        character: '久部 六郎',
+        role: 'UDI Lab 記錄員 / 醫大生',
+        badge: 'UDI-03 // RECORDER',
+        stampText: '記錄員',
+        uniformColor: 'bg-[#23304A] text-white',
+        quote: '「原來法醫的工作，不是為了死者，而是為了活著的人。」',
+        shortBio:
+          '出身醫生世家的醫科大學生，在 UDI 打工擔任解剖記錄員，在美琴與中堂的影響下逐步蛻變，尋回真正的從醫初衷。',
+        bio: '出生於醫生世家，卻因為考了三次才考上三流醫科大學而與父親決裂。起初為了賺取生活費來到 UDI 打工擔任解剖記錄員，甚至曾兼職週刊記者臥底，卻在美琴與中堂的影響下逐漸找到真正的從醫信念。',
+        specialties: ['解剖影像紀錄', '現場走訪調查', '熱血行動力'],
+        iconSymbol: '📷',
+      },
+      {
+        id: 'shoji',
+        name: '市川實日子',
+        jpName: '市川 実日子',
+        character: '東海林 夕子',
+        role: '臨床檢查技師',
+        badge: 'UDI-04 // TECHNOLOGIST',
+        stampText: '檢驗科',
+        uniformColor: 'bg-[#23304A] text-white',
+        quote: '「三澄，今天下班後一定要去喝一杯聯誼啦！」',
+        shortBio:
+          '美琴最信賴的搭檔與閨蜜，負責藥毒物檢測與血液細菌分析，關鍵時刻總能以極高精準度熬夜找出決定性跡證。',
+        bio: '美琴最信賴的搭檔與閨蜜，負責藥毒物檢測、血液與細菌培養分析。雖然嘴上總喊著要趕快脫單、準時下班，但一旦遇上關鍵證據，總能以極高精準度與毅力熬夜完成檢驗。',
+        specialties: ['毒物化學分析', 'DNA 基因鑑定', '美琴最佳拍檔'],
+        iconSymbol: '🧪',
+      },
+      {
+        id: 'kamikura',
+        name: '松重豐',
+        jpName: '松重 豊',
+        character: '神倉 保夫',
+        role: 'UDI Lab 所長',
+        badge: 'UDI-05 // DIRECTOR',
+        stampText: '所長室',
+        uniformColor: 'bg-[#7A2E3D] text-white',
+        quote: '「UDI 之所以存在，就是為了承接那些被體制遺漏的聲音。」',
+        shortBio:
+          '前厚生勞動省官員，奔走成立民間機構 UDI Lab，表面上笑咪咪地勸架，實則為團隊扛下所有來自警方與高層的政治壓力。',
+        bio: '前厚生勞動省官員，在經歷 311 大地震後深刻體認日本遺體檢視制度的不足，遂四處奔走成立民間機構 UDI Lab。表面上總是笑咪咪地勸架與處理經費赤字，實則為團隊扛下所有來自警方與高層的政治壓力。',
+        specialties: ['跨部門協調', '危機公關', '溫暖守護團隊'],
+        iconSymbol: '🏛️',
+      },
+      {
+        id: 'natsuyo',
+        name: '藥師丸博子',
+        jpName: '薬師丸 ひろ子',
+        character: '三澄 夏代',
+        role: '律師 / 美琴的養母',
+        badge: 'UDI-06 // ATTORNEY',
+        stampText: '法律顧問',
+        uniformColor: 'bg-[#23304A] text-white',
+        quote: '「只要活著，就一定還能重新來過。」',
+        shortBio:
+          '專精民事與人權訴訟的溫暖律師，也是收養美琴的養母，在家庭與法律專業上給予 UDI 團隊最堅實的支持。',
+        bio: '專精民事與人權訴訟的溫暖律師，也是在美琴幼年經歷家庭悲劇後收養她的養母。總是如同和煦陽光般守護著美琴與弟弟秋彥，在關鍵時刻也會從法律專業角度為 UDI 提供重要支援。',
+        specialties: ['民事與人權法務', '溫暖家庭後盾', '法庭攻防建議'],
+        iconSymbol: '⚖️',
+      },
+    ];
+
+    const TRAILER_SCENES = [
+      {
+        reel: 'CUT 01 // 00:00 - 00:25',
+        title: '序幕：日本 80% 未經解剖的非自然死亡',
+        desc: '「在日本，許多非自然死亡案件在沒有經過解剖的情況下就被草率結案。」UDI Lab 正式啟動調查。',
+        lyric: '夢ならばどれほどよかったでしょう（如果這一切都是夢該有多好）',
+      },
+      {
+        reel: 'CUT 02 // 00:26 - 00:55',
+        title: '交鋒：三澄美琴 × 中堂系的理念碰撞',
+        desc: '理性溫暖的三澄班與冷酷執著的中堂班，在解剖台前一次次突破警方與體制的盲點。',
+        lyric: '未だにあなたのことを夢にみる（至今我仍會在夢中見到你的身影）',
+      },
+      {
+        reel: 'CUT 03 // 00:56 - 01:30',
+        title: '高潮：米津玄師〈Lemon〉前奏響起',
+        desc: '「法醫學，是為了未來的學問！」揭開紅色金魚連環案真相，為所有無法發聲的靈魂獻上最後的溫柔。',
+        lyric: '切り分けた果実の片方の様に、今でもあなたはわたしの光（如同切開的檸檬果實的一半，至今你仍是我的光芒）',
+      },
+    ];
+
+    // ========================================================================
+    // MAIN APPLICATION COMPONENT
+    // ========================================================================
+
+    function App() {
+      const heroStageRef = useRef(null);
+      const heroCanvasRef = useRef(null);
+      const heroPointerRef = useRef({
+        x: -9999,
+        y: -9999,
+        normX: 0,
+        normY: 0,
+        active: false,
+        pulseX: -9999,
+        pulseY: -9999,
+        pulseTime: 0,
+      });
+
+      const [selectedEpisode, setSelectedEpisode] = useState(0);
+      const [revealedCases, setRevealedCases] = useState({});
+      const [activeSceneIndex, setActiveSceneIndex] = useState(0);
+      const [isPlayingPreview, setIsPlayingPreview] = useState(false);
+
+      const [selectedCast, setSelectedCast] = useState(null);
+      const [scrollProgress, setScrollProgress] = useState(0);
+      const [activeChapter, setActiveChapter] = useState('quotes');
+
+      // AI 協作導覽助手狀態
+      const [aiDrawerOpen, setAiDrawerOpen] = useState(false);
+      const [aiInput, setAiInput] = useState('');
+      const [aiMessages, setAiMessages] = useState([
+        {
+          role: 'assistant',
+          text: '您好！歡迎來到 UDI Lab（非自然死亡原因研究所）特設互動導覽室。您可以點選下方熱門問題，或自由提問關於《法醫女王》的劇情、六大角色與主題曲〈Lemon〉的幕後故事。',
+        },
+      ]);
+
+      useEffect(() => {
+        const chapterIds = ['quotes', 'synopsis', 'trailer', 'cast', 'info'];
+        const handleScroll = () => {
+          const scrollTop = window.scrollY;
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+          setScrollProgress(pct);
+
+          const offset = scrollTop + 220;
+          for (let i = chapterIds.length - 1; i >= 0; i--) {
+            const el = document.getElementById(chapterIds[i]);
+            if (el && el.offsetTop <= offset) {
+              setActiveChapter(chapterIds[i]);
+              break;
+            }
+          }
+        };
+
+        handleScroll();
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        return () => window.removeEventListener('scroll', handleScroll);
+      }, []);
+
+      const toggleRevealCase = (epCode) => {
+        setRevealedCases((prev) => ({
+          ...prev,
+          [epCode]: !prev[epCode],
+        }));
+      };
+
+      useEffect(() => {
+        if (!isPlayingPreview) return;
+        const timer = setInterval(() => {
+          setActiveSceneIndex((prev) => (prev + 1) % TRAILER_SCENES.length);
+        }, 4500);
+        return () => clearInterval(timer);
+      }, [isPlayingPreview]);
+
+      const handleAskAI = useCallback(
+        (promptText) => {
+          const query = (promptText || aiInput).trim();
+          if (!query) return;
+
+          const userMsg = { role: 'user', text: query };
+          let reply = '';
+
+          if (query.includes('Lemon') || query.includes('主題曲') || query.includes('米津')) {
+            reply =
+              '🎵 【主題曲解析：米津玄師〈Lemon〉】\n這首歌是米津玄師在祖父離世後創作的悼念之歌，完美契合《法醫女王》「面對摯愛驟逝的哀傷與前行」的核心精神。每集片尾在最觸動人心的瞬間響起「夢ならばどれほどよかったでしょう」，成為日劇史上最經典的配樂橋段。';
+          } else if (query.includes('紅色金魚') || query.includes('中堂')) {
+            reply =
+              '🐠 【機密卷宗：紅色金魚之謎】\n中堂系（井浦新 飾）追查 8 年的連環殺人案中，所有女性被害者口腔內側都會留下微小的「紅色金魚」印記。這是兇手在施暴時，手上特定印章壓迫黏膜留下的獨特創傷形態，也是最終第十集法庭逆轉的關鍵證據。';
+          } else if (query.includes('推薦') || query.includes('必看') || query.includes('集數')) {
+            reply =
+              '🎬 【UDI 精選必看回數】\n・第 1 集〈無名之毒〉：節奏明快、反轉再反轉，確立「法醫學是為了未來的學問」主旨。\n・第 4 集〈為了誰而工作〉：探討日本過勞死社會議題，父親騎車送蛋糕的橋段逼哭無數觀眾。\n・第 7 集〈殺人遊戲〉：直播密室推理對決，張力十足。\n・第 10 集〈旅途的終點〉：全線收束，法庭攻防熱血動人。';
+          } else if (query.includes('野木') || query.includes('宇宙') || query.includes('MIU404')) {
+            reply =
+              '📚 【野木亞紀子共享宇宙】\n《法醫女王》（2018）與同團隊打造的《MIU404》（2020）、電影《Last Mile：全面引爆》（2024）處於同一個世界觀！UDI Lab 的三澄美琴、中堂系與神倉所長在後續作品中都有驚喜客串登場。';
+          } else {
+            reply = `🗂️ 【UDI 檔案檢索回覆】\n關於「${query}」：在《法醫女王》中，UDI Lab（非自然死亡原因研究所）透過科學解剖與病理分析，彌補日本高達 80% 以上未經解剖就草率結案的遺憾。`;
+          }
+
+          setAiMessages((prev) => [...prev, userMsg, { role: 'assistant', text: reply }]);
+          if (!promptText) setAiInput('');
+          setAiDrawerOpen(true);
+        },
+        [aiInput]
+      );
+
+      // 首頁 2.5D 空間漂浮物件互動畫布
+      useEffect(() => {
+        const canvas = heroCanvasRef.current;
+        const stage = heroStageRef.current;
+        if (!canvas || !stage) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        let animId;
+        let width = 0;
+        let height = 0;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const itemDefs = [
+          { type: 'plane', label: 'UDI 紙飛機', z: 1.15, size: 34, rx: 0.88, ry: 0.24 },
+          { type: 'lemon', label: '〈Lemon〉切片', z: 0.95, size: 30, rx: 0.14, ry: 0.22 },
+          { type: 'udiBadge', label: 'UDI LAB', z: 1.1, size: 32, rx: 0.78, ry: 0.68 },
+          { type: 'goldfish', label: '紅色金魚線索', z: 0.85, size: 28, rx: 0.46, ry: 0.16 },
+          { type: 'vial', label: '鑑識試管', z: 0.75, size: 28, rx: 0.1, ry: 0.72 },
+          { type: 'plane', label: '真相傳遞', z: 0.9, size: 26, rx: 0.56, ry: 0.78 },
+          { type: 'lemon', label: '暖陽柑橘', z: 0.7, size: 24, rx: 0.92, ry: 0.54 },
+          { type: 'star', label: '✦', z: 0.65, size: 20, rx: 0.34, ry: 0.82 },
+          { type: 'star', label: '✦', z: 0.8, size: 22, rx: 0.68, ry: 0.14 },
+          { type: 'vial', label: '毒物檢體', z: 1.0, size: 27, rx: 0.42, ry: 0.44 },
+        ];
+
+        let nodes = [];
+
+        const initNodes = () => {
+          const rect = stage.getBoundingClientRect();
+          width = rect.width;
+          height = rect.height;
+          canvas.width = width * dpr;
+          canvas.height = height * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          nodes = itemDefs.map((def, idx) => {
+            const homeX = def.rx * width;
+            const homeY = def.ry * height;
+            return {
+              ...def,
+              id: idx,
+              x: homeX,
+              y: homeY,
+              homeX,
+              homeY,
+              vx: (Math.random() - 0.5) * 0.8,
+              vy: (Math.random() - 0.5) * 0.8,
+              angle: (Math.random() - 0.5) * 0.5,
+              vAngle: (Math.random() - 0.5) * 0.012,
+              phase: idx * 1.1,
+              hovered: false,
+              scale: 1,
+            };
+          });
+        };
+
+        initNodes();
+        window.addEventListener('resize', initNodes);
+
+        const drawNodeShape = (node) => {
+          ctx.save();
+          ctx.translate(node.x, node.y);
+          ctx.rotate(node.angle);
+          ctx.scale(node.scale, node.scale);
+
+          if (node.hovered) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(0, 0, node.size * 1.28, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(232, 197, 91, 0.22)';
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = '#E8C55B';
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+          ctx.shadowBlur = node.hovered ? 16 : 10;
+          ctx.shadowOffsetX = 3 * node.z;
+          ctx.shadowOffsetY = 4 * node.z;
+
+          const s = node.size;
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#0E1013';
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+
+          if (node.type === 'plane') {
+            ctx.beginPath();
+            ctx.moveTo(s, -s * 0.55);
+            ctx.lineTo(-s, -s * 0.05);
+            ctx.lineTo(-s * 0.2, s * 0.22);
+            ctx.lineTo(s * 0.65, -s * 0.35);
+            ctx.lineTo(0, s * 0.32);
+            ctx.lineTo(s * 0.55, s * 0.68);
+            ctx.closePath();
+            ctx.fillStyle = '#EAE8E3';
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.2, s * 0.22);
+            ctx.lineTo(-s * 0.08, s * 0.65);
+            ctx.lineTo(s * 0.16, s * 0.42);
+            ctx.fillStyle = '#B7B4AC';
+            ctx.fill();
+            ctx.stroke();
+          } else if (node.type === 'lemon') {
+            ctx.beginPath();
+            ctx.arc(0, 0, s * 0.85, 0, Math.PI * 2);
+            ctx.fillStyle = '#E8C55B';
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(0, 0, s * 0.66, 0, Math.PI * 2);
+            ctx.fillStyle = '#F5F3EE';
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            for (let k = 0; k < 8; k++) {
+              const a = (k * Math.PI) / 4;
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.lineTo(Math.cos(a) * s * 0.64, Math.sin(a) * s * 0.64);
+              ctx.stroke();
+            }
+          } else if (node.type === 'udiBadge') {
+            const w = s * 1.9;
+            const h = s * 1.05;
+            ctx.beginPath();
+            ctx.roundRect(-w / 2, -h / 2, w, h, 999);
+            ctx.fillStyle = '#232B38';
+            ctx.fill();
+            ctx.lineWidth = 1.6;
+            ctx.strokeStyle = '#E8C55B';
+            ctx.stroke();
+
+            ctx.shadowColor = 'transparent';
+            ctx.fillStyle = '#E8C55B';
+            ctx.font = '900 13px "Nunito", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('UDI LAB', 0, 1);
+          } else if (node.type === 'goldfish') {
+            ctx.beginPath();
+            ctx.ellipse(-s * 0.15, 0, s * 0.55, s * 0.36, 0, 0, Math.PI * 2);
+            ctx.fillStyle = '#A63A46';
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(s * 0.35, 0);
+            ctx.lineTo(s * 0.85, -s * 0.38);
+            ctx.lineTo(s * 0.68, 0);
+            ctx.lineTo(s * 0.85, s * 0.38);
+            ctx.closePath();
+            ctx.fillStyle = '#A63A46';
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(-s * 0.42, -s * 0.08, 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#EAE8E3';
+            ctx.fill();
+          } else if (node.type === 'vial') {
+            ctx.beginPath();
+            ctx.roundRect(-s * 0.28, -s * 0.72, s * 0.56, s * 1.44, 8);
+            ctx.fillStyle = 'rgba(234, 232, 227, 0.9)';
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.roundRect(-s * 0.22, 0, s * 0.44, s * 0.66, 5);
+            ctx.fillStyle = '#E8C55B';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.rect(-s * 0.34, -s * 0.84, s * 0.68, s * 0.22);
+            ctx.fillStyle = '#8F3542';
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) {
+              const r = i % 2 === 0 ? s * 0.75 : s * 0.26;
+              const a = (i * Math.PI) / 4;
+              if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+              else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+            }
+            ctx.closePath();
+            ctx.fillStyle = '#E8C55B';
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          ctx.restore();
+
+          if (node.hovered) {
+            ctx.save();
+            ctx.translate(node.x, node.y - node.size - 16);
+            ctx.font = '900 11px "Noto Sans TC", sans-serif';
+            const textW = ctx.measureText(node.label).width + 16;
+            ctx.beginPath();
+            ctx.roundRect(-textW / 2, -11, textW, 22, 999);
+            ctx.fillStyle = '#111316';
+            ctx.fill();
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = '#E8C55B';
+            ctx.stroke();
+            ctx.fillStyle = '#E8C55B';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(node.label, 0, 0);
+            ctx.restore();
+          }
+        };
+
+        const renderLoop = (now) => {
+          const t = now * 0.001;
+          ctx.clearRect(0, 0, width, height);
+
+          const ptr = heroPointerRef.current;
+
+          const pulseAge = now - ptr.pulseTime;
+          if (ptr.pulseTime > 0 && pulseAge < 650) {
+            const progress = pulseAge / 650;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(ptr.pulseX, ptr.pulseY, 18 + progress * 150, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(232, 197, 91, ${(1 - progress) * 0.5})`;
+            ctx.lineWidth = 2 * (1 - progress);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          if (ptr.active) {
+            nodes.forEach((n) => {
+              const distToCursor = Math.hypot(n.x - ptr.x, n.y - ptr.y);
+              if (distToCursor < 195) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(ptr.x, ptr.y);
+                ctx.lineTo(n.x, n.y);
+                ctx.strokeStyle = `rgba(232, 197, 91, ${(1 - distToCursor / 195) * 0.35})`;
+                ctx.lineWidth = 1.2;
+                ctx.setLineDash([4, 4]);
+                ctx.stroke();
+                ctx.restore();
+              }
+            });
+          }
+
+          nodes.forEach((node) => {
+            const parallaxX = ptr.normX * 26 * node.z;
+            const parallaxY = ptr.normY * 20 * node.z;
+            const targetX = node.homeX + parallaxX + Math.sin(t * 0.9 + node.phase) * 14;
+            const targetY = node.homeY + parallaxY + Math.cos(t * 0.8 + node.phase) * 12;
+
+            const spring = 0.024;
+            node.vx += (targetX - node.x) * spring;
+            node.vy += (targetY - node.y) * spring;
+
+            const dx = node.x - ptr.x;
+            const dy = node.y - ptr.y;
+            const dist = Math.hypot(dx, dy);
+            node.hovered = ptr.active && dist < node.size + 18;
+
+            if (ptr.active && dist < 170 && dist > 1) {
+              const force = ((170 - dist) / 170) * 1.45 * node.z;
+              node.vx += (dx / dist) * force;
+              node.vy += (dy / dist) * force;
+              node.vAngle += 0.004;
+            }
+
+            if (pulseAge >= 0 && pulseAge < 40 && dist < 240 && dist > 1) {
+              const burst = ((240 - dist) / 240) * 11;
+              node.vx += (dx / dist) * burst;
+              node.vy += (dy / dist) * burst;
+              node.vAngle += (Math.random() - 0.5) * 0.25;
+            }
+
+            node.vx *= 0.89;
+            node.vy *= 0.89;
+            node.vAngle *= 0.94;
+            node.x += node.vx;
+            node.y += node.vy;
+            node.angle += node.vAngle + Math.sin(t + node.phase) * 0.002;
+            node.scale += ((node.hovered ? 1.22 : 1) - node.scale) * 0.16;
+
+            drawNodeShape(node);
+          });
+
+          animId = requestAnimationFrame(renderLoop);
+        };
+
+        animId = requestAnimationFrame(renderLoop);
+
+        return () => {
+          cancelAnimationFrame(animId);
+          window.removeEventListener('resize', initNodes);
+        };
+      }, []);
+
+      const handleHeroPointerMove = (e) => {
+        const stage = heroStageRef.current;
+        if (!stage) return;
+        const rect = stage.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        heroPointerRef.current.x = x;
+        heroPointerRef.current.y = y;
+        heroPointerRef.current.normX = (x / rect.width - 0.5) * 2;
+        heroPointerRef.current.normY = (y / rect.height - 0.5) * 2;
+        heroPointerRef.current.active = true;
+      };
+
+      const handleHeroPointerLeave = () => {
+        heroPointerRef.current.active = false;
+        heroPointerRef.current.normX = 0;
+        heroPointerRef.current.normY = 0;
+      };
+
+      const handleHeroStageClick = (e) => {
+        const stage = heroStageRef.current;
+        if (!stage) return;
+        const rect = stage.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        heroPointerRef.current.pulseX = clientX - rect.left;
+        heroPointerRef.current.pulseY = clientY - rect.top;
+        heroPointerRef.current.pulseTime = performance.now();
+      };
+
+      return (
+        <div className="min-h-screen bg-[#141619] text-[#EAE8E3]">
+          {/* 故事推進式懸疑導覽列 + 即時案件閱讀進度條 */}
+          <header className="sticky top-0 z-40 border-b border-white/10 bg-[#101216]/90 backdrop-blur-md">
+            <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+              <a href="#top" className="flex items-center gap-2.5">
+                <span className="rounded-lg bg-[#E8C55B] px-2.5 py-1 font-rounded text-xs font-black tracking-wider text-[#141619] shadow-[0_0_12px_rgba(232,197,91,0.35)]">
+                  UDI LAB
+                </span>
+                <span className="font-rounded text-sm font-black tracking-wide text-[#EAE8E3]">
+                  UNNATURAL
+                </span>
+              </a>
+
+              <nav className="hidden md:flex items-center gap-6 text-xs font-black">
+                {[
+                  { id: 'quotes', label: 'I. 生者誓言' },
+                  { id: 'synopsis', label: 'II. 卷宗解剖' },
+                  { id: 'trailer', label: 'III. 現場影像' },
+                  { id: 'cast', label: 'IV. 調查團隊' },
+                  { id: 'info', label: 'V. 結案紀錄' },
+                ].map((nav) => (
+                  <a
+                    key={nav.id}
+                    href={`#${nav.id}`}
+                    className={`transition-colors ${
+                      activeChapter === nav.id
+                        ? 'text-[#E8C55B]'
+                        : 'text-[#A4A19A] hover:text-[#EAE8E3]'
+                    }`}
+                  >
+                    {nav.label}
+                  </a>
+                ))}
+              </nav>
+
+              <button
+                type="button"
+                onClick={() => setAiDrawerOpen(true)}
+                className="inline-flex items-center gap-2 rounded-xl border border-[#E8C55B]/55 bg-[#E8C55B]/12 px-3.5 py-2 text-xs font-black text-[#E8C55B] hover:bg-[#E8C55B] hover:text-[#141619] transition-all"
+              >
+                <IconMessageSquare className="h-3.5 w-3.5" />
+                <span>UDI AI 導覽室</span>
+              </button>
+            </div>
+            {/* 檸檬金黃閱讀進度線 */}
+            <div className="h-[2px] w-full bg-white/5">
+              <div
+                className="h-full bg-gradient-to-r from-[#E8C55B]/60 to-[#E8C55B] shadow-[0_0_10px_#E8C55B] transition-all duration-150"
+                style={{ width: `${scrollProgress}%` }}
+              />
+            </div>
+          </header>
+
+          {/* 1. HERO SECTION */}
+          <section
+            id="top"
+            ref={heroStageRef}
+            onMouseMove={handleHeroPointerMove}
+            onMouseLeave={handleHeroPointerLeave}
+            onTouchMove={handleHeroPointerMove}
+            onClick={handleHeroStageClick}
+            className="relative overflow-hidden border-b border-white/10 bg-[#101216]"
+          >
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(ellipse 65% 58% at 74% 24%, rgba(232, 197, 91, 0.22) 0%, rgba(232, 197, 91, 0.06) 42%, transparent 72%), radial-gradient(ellipse 75% 65% at 18% 12%, rgba(78, 108, 148, 0.22) 0%, rgba(30, 38, 52, 0.12) 48%, transparent 78%), radial-gradient(circle at 50% 50%, transparent 45%, rgba(8, 9, 12, 0.85) 100%)',
+              }}
+            />
+            <div
+              className="pointer-events-none absolute -top-24 right-[8%] h-[140%] w-[460px] -rotate-12 opacity-60 blur-2xl"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(232, 197, 91, 0.22) 0%, rgba(232, 197, 91, 0.05) 55%, transparent 100%)',
+              }}
+            />
+            <svg
+              viewBox="0 0 800 600"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute top-0 right-0 h-full w-full sm:w-[72%] opacity-75"
+            >
+              <defs>
+                <linearGradient id="drapeLightGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#2A313D" stopOpacity="0.85" />
+                  <stop offset="45%" stopColor="#26241E" stopOpacity="0.7" />
+                  <stop offset="100%" stopColor="#121418" stopOpacity="0.95" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M160 0 Q230 280 95 560 L800 560 L800 0 Z"
+                fill="url(#drapeLightGrad)"
+                stroke="rgba(232, 197, 91, 0.18)"
+                strokeWidth="1.5"
+              />
+              <path d="M310 0 Q350 260 270 560" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="1.5" />
+              <path d="M490 0 Q530 290 450 560" fill="none" stroke="rgba(232,197,91,0.12)" strokeWidth="1.5" />
+              <path d="M660 0 Q690 250 630 560" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="1.5" />
+            </svg>
+
+            <canvas
+              ref={heroCanvasRef}
+              className="pointer-events-none absolute inset-0 h-full w-full z-10"
+            />
+
+            <div className="relative z-20 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-14 pb-20 sm:pt-20 sm:pb-24">
+              <div className="max-w-4xl space-y-6">
+                <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-gradient-to-r from-[#232833]/90 to-[#181B21]/90 px-4 py-1.5 text-xs font-black tracking-wider text-[#D2CFC8] shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_8px_24px_rgba(0,0,0,0.55)] backdrop-blur-md">
+                  <span className="h-2 w-2 rounded-full bg-[#E8C55B] shadow-[0_0_10px_#E8C55B]" />
+                  <span>TBS FRIDAY DRAMA // 非自然死亡原因研究所 UDI LAB</span>
+                </div>
+
+                <PosterUnnaturalWordmark sizeClass="text-5xl sm:text-7xl lg:text-[96px]" />
+
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pt-2">
+                  <div className="select-none">
+                    <div className="text-5xl sm:text-7xl font-black tracking-[0.08em] leading-none">
+                      <KineticText text="非自然" charClassName="poster-hollow-cn" />
+                    </div>
+                    <div className="text-5xl sm:text-7xl font-black tracking-[0.08em] leading-none pl-16 sm:pl-28 mt-1">
+                      <KineticText text="死亡" charClassName="poster-hollow-cn" />
+                    </div>
+                  </div>
+
+                  <div className="relative max-w-md rounded-2xl border border-white/12 bg-gradient-to-br from-[#252A34]/88 via-[#1B1E24]/92 to-[#13151A]/95 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_16px_38px_rgba(0,0,0,0.65)] backdrop-blur-md">
+                    <div className="pointer-events-none absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-[#E8C55B]/55 to-transparent" />
+                    <p className="text-base sm:text-lg font-black text-[#E8C55B] leading-relaxed drop-shadow-[0_0_12px_rgba(232,197,91,0.28)]">
+                      「法醫學，是為了未來的學問。」
+                    </p>
+                    <p className="mt-2 text-sm text-[#C4C0B8] leading-7">
+                      編劇野木亞紀子 × 主演石原聰美 × 主題曲米津玄師〈Lemon〉。在沉默的遺體與未解謎團之間，絕不允許任何不自然死亡被草率結案。
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-4 flex flex-wrap items-center gap-4">
+                  <CoolMode options={{ particles: ['✈️', '🍋', 'UDI', '✦'], particleCount: 20 }}>
+                    <a
+                      href="#trailer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-2.5 rounded-2xl border border-[#F5DC89]/60 bg-gradient-to-b from-[#F2D372] to-[#D4AE3E] px-7 py-3.5 text-sm sm:text-base font-black text-[#141619] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_10px_28px_rgba(232,197,91,0.35)] hover:brightness-105 hover:-translate-y-0.5 transition-all"
+                    >
+                      <IconPlay className="h-4 w-4 text-[#141619]" />
+                      <span>觀看預告片 Trailer</span>
+                    </a>
+                  </CoolMode>
+
+                  <CoolMode options={{ particles: ['🍋', '✈️', '✦'], particleCount: 16 }}>
+                    <a
+                      href="#synopsis"
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-2.5 rounded-2xl border border-white/15 bg-gradient-to-b from-[#252A34]/90 to-[#181B21]/95 px-7 py-3.5 text-sm sm:text-base font-black text-[#EAE8E3] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_10px_26px_rgba(0,0,0,0.55)] backdrop-blur-md hover:border-[#E8C55B]/70 hover:text-[#E8C55B] hover:-translate-y-0.5 transition-all"
+                    >
+                      <IconBookOpen className="h-4 w-4" />
+                      <span>瀏覽案件檔案</span>
+                    </a>
+                  </CoolMode>
+                </div>
+              </div>
+            </div>
+
+            <div className="relative z-20 h-3 w-full border-t border-white/10 bg-gradient-to-r from-[#0C0E11] via-[#1C2027] to-[#0C0E11]" />
+          </section>
+
+          {/* 2. CLASSIC QUOTES & PHILOSOPHY SHOWCASE */}
+          <SpotlightSection
+            id="quotes"
+            spotlightColor="rgba(232, 197, 91, 0.15)"
+            className="border-b border-white/10 bg-gradient-to-b from-[#16191F] via-[#181C23] to-[#13161B] pt-16 sm:pt-20"
+          >
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(ellipse 60% 45% at 50% 0%, rgba(232, 197, 91, 0.09) 0%, transparent 70%)',
+              }}
+            />
+            <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-14">
+              <BlurFade>
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                  <div>
+                    <div className="inline-flex items-center gap-2 rounded-full border border-[#E8C55B]/40 bg-[#E8C55B]/12 px-3.5 py-1 text-xs font-black tracking-wider text-[#E8C55B] shadow-[0_0_18px_rgba(232,197,91,0.15)] mb-3">
+                      <span>FAMOUS LINES // 經典台詞與信念</span>
+                    </div>
+                    <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-[#EAE8E3]">
+                      獻給生者與亡者的
+                      <KineticText
+                        text="溫柔誓言"
+                        className="ml-1.5 tracking-[-0.03em]"
+                        charClassName="poster-hollow-cn"
+                      />
+                    </h2>
+                  </div>
+                  <p className="max-w-md text-sm text-[#A4A19A] leading-7">
+                    野木亞紀子筆下最直擊人心的對白，將法醫學的冷靜理性化為守護未來的溫度。
+                  </p>
+                </div>
+              </BlurFade>
+
+              <div className="grid grid-cols-1 gap-7 md:grid-cols-3">
+                {CORE_FEATURED_QUOTES.map((q, idx) => (
+                  <BlurFade key={q.id} delay={idx * 90}>
+                    <MagicCard className="h-full p-7 sm:p-8">
+                      <div className="flex h-full flex-col justify-between">
+                        <div>
+                          <div className="flex items-center justify-between gap-2 pb-4 border-b border-white/10">
+                            <span className={`rounded-lg px-3 py-1 text-xs font-black shadow-sm ${q.accentBg}`}>
+                              {q.speaker}
+                            </span>
+                            <span className="font-rounded text-xs font-bold text-[#9E9B93]">
+                              {q.episode}
+                            </span>
+                          </div>
+
+                          <p className="mt-5 text-xs font-bold tracking-wide text-[#E8C55B]/90">
+                            {q.jpText}
+                          </p>
+                          <blockquote className="mt-2.5 text-lg sm:text-xl font-black text-[#EAE8E3] leading-relaxed">
+                            「{q.zhText}」
+                          </blockquote>
+                        </div>
+
+                        <p className="mt-6 pt-4 border-t border-dashed border-white/12 text-sm text-[#A4A19A] leading-7">
+                          {q.note}
+                        </p>
+                      </div>
+                    </MagicCard>
+                  </BlurFade>
+                ))}
+              </div>
+            </div>
+
+            <Marquee items={FAMOUS_QUOTES} />
+          </SpotlightSection>
+
+          {/* 3. 劇情簡介 & 經典案件檔案 */}
+          <SpotlightSection
+            id="synopsis"
+            spotlightColor="rgba(232, 197, 91, 0.14)"
+            className="py-20 sm:py-24 bg-gradient-to-b from-[#121418] via-[#151920] to-[#111317]"
+          >
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(circle at 15% 25%, rgba(68, 96, 134, 0.14) 0%, transparent 55%), radial-gradient(circle at 85% 70%, rgba(232, 197, 91, 0.08) 0%, transparent 55%)',
+              }}
+            />
+            <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+              <BlurFade>
+                <PosterSectionHeading
+                  sectionCode="01 // STORYLINE & CASE FILES"
+                  solidPrefix="劇情簡介與"
+                  hollowSuffix="經典案件"
+                  subtitle="每一集皆以一件「非自然死亡」為起點，透過法醫解剖與鑑識推理，直面過勞死、網路輿論與校園霸凌等當代社會議題。"
+                />
+              </BlurFade>
+
+              <BlurFade delay={100}>
+                <MagicCard className="p-7 sm:p-10 mb-14">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div className="lg:col-span-7 space-y-5">
+                      <div className="inline-flex items-center gap-2 rounded-full border border-[#E8C55B]/40 bg-[#E8C55B]/15 px-3.5 py-1 text-xs font-black text-[#E8C55B]">
+                        <IconBookOpen className="h-3.5 w-3.5" />
+                        <span>故事背景導讀</span>
+                      </div>
+
+                      <h3 className="text-2xl sm:text-3xl font-black text-[#EAE8E3] leading-snug">
+                        不允許「非自然死亡」被草率結案，只為了守護活著的人的未來
+                      </h3>
+
+                      <p className="text-base sm:text-[17px] text-[#C7C3BA] leading-[1.9]">
+                        在日本，每年有超過 80% 的非自然死亡遺體在未經解剖的情況下，僅憑目視檢驗就被草率判定為「心臟病發」或「意外身亡」。為了填補這個制度漏洞，民間成立了專門機構「<strong className="text-[#141619] bg-gradient-to-r from-[#F2D372] to-[#DEC05A] px-1.5 py-0.5 rounded shadow-[0_0_12px_rgba(232,197,91,0.35)]">UDI Lab（非自然死亡原因研究所）</strong>」。
+                      </p>
+
+                      <p className="text-base sm:text-[17px] text-[#C7C3BA] leading-[1.9]">
+                        執刀法醫<strong className="text-[#EAE8E3]">三澄美琴</strong>（石原聰美 飾）與毒舌天才法醫<strong className="text-[#EAE8E3]">中堂系</strong>（井浦新 飾）各自帶領團隊，面對偽裝成病死的毒殺、被掩蓋的工廠過勞死、以及貫穿全劇的「紅色金魚」連環殺人案。
+                      </p>
+                    </div>
+
+                    {/* PixelImage 像素格柵顯影動畫特效 (4x6 網格 + 黑白轉彩色過渡) */}
+                    <div className="lg:col-span-5">
+                      <PixelImage
+                        src={UDI_FORENSIC_ILLUSTRATION_URI}
+                        customGrid={{ rows: 4, cols: 6 }}
+                        grayscaleAnimation
+                        className="aspect-[3/2] w-full shadow-[0_14px_32px_rgba(0,0,0,0.65)]"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="mt-8 pt-7 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-5">
+                    <div className="rounded-xl border border-white/10 bg-gradient-to-b from-[#1B1F26] to-[#13151A] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                      <div className="font-rounded text-xs font-black text-[#E8C55B]">01 // 科學實證精神</div>
+                      <p className="mt-1.5 text-sm text-[#A4A19A] leading-7">
+                        不盲從警方成見，用精密病理切片與毒物數據替無聲亡者發聲。
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-white/10 bg-gradient-to-b from-[#1B1F26] to-[#13151A] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                      <div className="font-rounded text-xs font-black text-[#E8C55B]">02 // 社會議題寫實</div>
+                      <p className="mt-1.5 text-sm text-[#A4A19A] leading-7">
+                        直面職場過勞死、網路獵巫、校園霸凌與體制偏見的現實重量。
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-white/10 bg-gradient-to-b from-[#1B1F26] to-[#13151A] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                      <div className="font-rounded text-xs font-black text-[#E8C55B]">03 // 創傷與自我和解</div>
+                      <p className="mt-1.5 text-sm text-[#A4A19A] leading-7">
+                        查明過去死因的最終意義，是讓活在當下的人有勇氣走向明天。
+                      </p>
+                    </div>
+                  </div>
+                </MagicCard>
+              </BlurFade>
+
+              <div className="space-y-6">
+                <div className="flex flex-wrap gap-3">
+                  {EPISODE_HIGHLIGHTS.map((item, idx) => {
+                    const isSelected = selectedEpisode === idx;
+                    return (
+                      <button
+                        key={item.ep}
+                        type="button"
+                        onClick={() => setSelectedEpisode(idx)}
+                        className={`rounded-xl border px-5 py-3 text-left transition-all ${
+                          isSelected
+                            ? 'border-[#E8C55B]/75 bg-gradient-to-b from-[#2A303C] to-[#1C2028] text-[#EAE8E3] shadow-[inset_0_1px_0_rgba(232,197,91,0.3),0_10px_26px_rgba(0,0,0,0.6)] -translate-y-0.5'
+                            : 'border-white/10 bg-gradient-to-b from-[#1F232B] to-[#16191F] text-[#A4A19A] hover:border-white/25 hover:text-[#EAE8E3]'
+                        }`}
+                      >
+                        <div
+                          className={`font-rounded text-xs font-black ${
+                            isSelected ? 'text-[#E8C55B]' : 'text-[#8C8982]'
+                          }`}
+                        >
+                          {item.ep}
+                        </div>
+                        <div className="mt-0.5 text-sm sm:text-base font-black">{item.title}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="relative rounded-2xl border border-white/12 bg-gradient-to-b from-[#232831] to-[#16191F] p-[1.5px] shadow-[0_18px_46px_rgba(0,0,0,0.65)]">
+                  <BorderBeam colorFrom="#E8C55B" colorTo="#5B7399" duration={9} innerBg="bg-[#181B21]" />
+                  <div className="relative z-10 rounded-2xl bg-gradient-to-br from-[#212630]/95 via-[#181B21] to-[#13151A] p-7 sm:p-10">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-5">
+                      <div className="flex items-center gap-3">
+                        <span className="font-rounded text-xs font-black text-[#E8C55B]">
+                          {EPISODE_HIGHLIGHTS[selectedEpisode].code}
+                        </span>
+                        <span className="rounded-full border border-[#A63A46]/60 bg-[#8F3542]/25 px-2.5 py-0.5 text-xs font-black text-[#EA97A1] shadow-[0_0_12px_rgba(166,58,70,0.25)]">
+                          {EPISODE_HIGHLIGHTS[selectedEpisode].stamp}
+                        </span>
+                      </div>
+                      <span className="rounded-full border border-[#E8C55B]/40 bg-[#E8C55B]/12 px-3.5 py-1 text-xs font-black text-[#E8C55B]">
+                        {EPISODE_HIGHLIGHTS[selectedEpisode].theme}
+                      </span>
+                    </div>
+
+                    <div className="mt-6 max-w-4xl space-y-5">
+                      <h3 className="text-2xl sm:text-3xl font-black text-[#EAE8E3]">
+                        {EPISODE_HIGHLIGHTS[selectedEpisode].ep}：{EPISODE_HIGHLIGHTS[selectedEpisode].title}
+                      </h3>
+
+                      <blockquote className="rounded-r-xl border-l-4 border-[#E8C55B] bg-gradient-to-r from-[#E8C55B]/12 via-[#15181E] to-[#13151A] px-5 py-3.5 text-base sm:text-lg font-black text-[#E8C55B] leading-relaxed">
+                        {EPISODE_HIGHLIGHTS[selectedEpisode].quote}
+                      </blockquote>
+
+                      <p className="text-base sm:text-[17px] leading-[1.9] text-[#C7C3BA]">
+                        {EPISODE_HIGHLIGHTS[selectedEpisode].summary}
+                      </p>
+                    </div>
+
+                    {(() => {
+                      const currentCase = EPISODE_HIGHLIGHTS[selectedEpisode];
+                      const isRevealed = !!revealedCases[currentCase.ep];
+                      return (
+                        <div className="mt-8 rounded-xl border border-white/10 bg-gradient-to-b from-[#171A20] to-[#111317] px-5 py-4 shadow-[inset_0_2px_10px_rgba(0,0,0,0.5)] transition-all">
+                          <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="font-rounded text-xs font-black text-[#9E9B93]">
+                              FORENSIC KEY // 關鍵鑑識突破點（機密解剖報告）
+                            </div>
+                            <CoolMode options={{ particles: ['✈️', '🍋', 'UDI'], particleCount: 14 }}>
+                              <button
+                                type="button"
+                                onClick={() => toggleRevealCase(currentCase.ep)}
+                                className={`rounded-lg border px-3 py-1 text-xs font-black transition-all ${
+                                  isRevealed
+                                    ? 'border-white/15 bg-[#222730] text-[#EAE8E3] hover:border-[#E8C55B]'
+                                    : 'border-[#F5DC89]/60 bg-gradient-to-b from-[#F2D372] to-[#D4AE3E] text-[#141619] shadow-[0_0_14px_rgba(232,197,91,0.3)] hover:brightness-105'
+                                }`}
+                              >
+                                {isRevealed ? '重新封存報告' : '🔍 解除封存・顯現死因真相'}
+                              </button>
+                            </CoolMode>
+                          </div>
+
+                          <div className="mt-2.5">
+                            {isRevealed ? (
+                              <div className="text-base font-black text-[#E8C55B] drop-shadow-[0_0_10px_rgba(232,197,91,0.28)] transition-all">
+                                🔬 {currentCase.forensicKey}
+                              </div>
+                            ) : (
+                              <div
+                                onClick={() => toggleRevealCase(currentCase.ep)}
+                                className="cursor-pointer select-none rounded-lg border border-dashed border-[#E8C55B]/45 bg-[#1B1E24]/80 px-4 py-2.5 text-xs sm:text-sm font-black tracking-widest text-[#E8C55B]/90 hover:border-[#E8C55B] hover:bg-[#232831] transition-colors"
+                              >
+                                [ CLASSIFIED // 點擊拆封 UDI 法醫解剖鑑識結果 ]
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </SpotlightSection>
+
+          {/* 4. 預告片 TRAILER SCREENING ROOM */}
+          <SpotlightSection
+            id="trailer"
+            spotlightColor="rgba(232, 197, 91, 0.15)"
+            className="py-20 sm:py-24 border-y border-white/10 bg-gradient-to-b from-[#13161B] via-[#171B22] to-[#121419]"
+          >
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(ellipse 65% 55% at 35% 50%, rgba(232, 197, 91, 0.1) 0%, transparent 70%)',
+              }}
+            />
+            <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <BlurFade>
+                <div className="mb-10">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-[#E8C55B]/40 bg-[#E8C55B]/12 px-3 py-0.5 text-xs font-black text-[#E8C55B] mb-2.5">
+                    <span>02 // OFFICIAL TRAILER</span>
+                  </div>
+                  <h2 className="text-3xl sm:text-5xl font-black text-[#EAE8E3]">
+                    <span>預告片</span>
+                    <KineticText
+                      text="TRAILER"
+                      className="font-rounded ml-2 tracking-[-0.03em]"
+                      charClassName="poster-hollow-heavy"
+                    />
+                  </h2>
+                </div>
+              </BlurFade>
+
+              <div className="relative rounded-2xl border border-white/12 bg-gradient-to-b from-[#232831] to-[#15181E] p-[1.5px] shadow-[0_20px_50px_rgba(0,0,0,0.7)]">
+                <BorderBeam colorFrom="#E8C55B" colorTo="#5B7399" duration={8} innerBg="bg-[#181B21]" />
+                <div className="relative z-10 overflow-hidden rounded-2xl bg-[#181B21]">
+                  <div className="grid grid-cols-1 lg:grid-cols-12">
+                    <div
+                      className="lg:col-span-8 relative min-h-[360px] sm:min-h-[430px] flex flex-col justify-between text-[#EAE8E3] p-7 sm:p-10 border-b lg:border-b-0 lg:border-r border-white/10"
+                      style={{
+                        background:
+                          'radial-gradient(ellipse 75% 65% at 50% 35%, rgba(232, 197, 91, 0.16) 0%, rgba(34, 42, 56, 0.35) 45%, #0D0F12 95%)',
+                      }}
+                    >
+                      <div className="flex items-center justify-between font-rounded text-xs font-bold text-[#E8C55B]">
+                        <span className="flex items-center gap-2">
+                          <IconFilm className="h-4 w-4" />
+                          <span>TBS OFFICIAL PV // UNNATURAL</span>
+                        </span>
+                        <span className="rounded-full border border-[#E8C55B]/50 bg-[#E8C55B]/10 px-3 py-0.5 shadow-[0_0_12px_rgba(232,197,91,0.2)]">
+                          {TRAILER_SCENES[activeSceneIndex].reel}
+                        </span>
+                      </div>
+
+                      <div className="my-6 text-center space-y-4 max-w-2xl mx-auto">
+                        <div className="inline-block rounded-full border border-[#E8C55B]/45 bg-[#E8C55B]/15 px-3.5 py-1 text-xs font-black text-[#E8C55B] shadow-[0_0_16px_rgba(232,197,91,0.18)]">
+                          ♪ 米津玄師 —〈Lemon〉主題曲同步字幕
+                        </div>
+                        <h3 className="text-2xl sm:text-3xl font-black text-[#EAE8E3] leading-snug drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)]">
+                          {TRAILER_SCENES[activeSceneIndex].title}
+                        </h3>
+                        <p className="text-sm sm:text-base text-[#C7C3BA] leading-8">
+                          {TRAILER_SCENES[activeSceneIndex].desc}
+                        </p>
+                        <div className="pt-2 text-sm sm:text-base font-bold text-[#E8C55B] drop-shadow-[0_0_14px_rgba(232,197,91,0.3)]">
+                          「{TRAILER_SCENES[activeSceneIndex].lyric}」
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-white/10">
+                        <div className="flex flex-wrap items-center gap-3">
+                          <CoolMode options={{ particles: ['✈️', '🍋', 'UDI'], particleCount: 16 }}>
+                            <button
+                              type="button"
+                              onClick={() => setIsPlayingPreview(!isPlayingPreview)}
+                              className="flex items-center gap-2 rounded-xl border border-[#F5DC89]/60 bg-gradient-to-b from-[#F2D372] to-[#D4AE3E] px-5 py-2.5 text-xs font-black text-[#141619] shadow-[0_6px_18px_rgba(232,197,91,0.28)] hover:brightness-105 transition-all"
+                            >
+                              <IconPlay className="h-3.5 w-3.5 text-[#141619]" />
+                              <span>{isPlayingPreview ? '暫停預告分鏡輪播' : '播放預告分鏡導覽'}</span>
+                            </button>
+                          </CoolMode>
+
+                          <a
+                            href="https://www.youtube.com/results?search_query=%E3%82%A2%E3%83%B3%E3%83%8A%E3%83%81%E3%83%A5%E3%83%A9%E3%83%AB+%E4%BA%88%E5%91%8A+TBS"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-gradient-to-b from-[#232832] to-[#171A20] px-4 py-2.5 text-xs font-bold text-[#EAE8E3] hover:border-[#E8C55B] hover:text-[#E8C55B] transition-colors"
+                          >
+                            <span>前往 YouTube 觀看官方預告片</span>
+                            <IconExternalLink className="h-3.5 w-3.5" />
+                          </a>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          {TRAILER_SCENES.map((_, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => setActiveSceneIndex(idx)}
+                              aria-label={`切換至第 ${idx + 1} 段預告`}
+                              className={`h-2.5 rounded-full transition-all ${
+                                activeSceneIndex === idx
+                                  ? 'w-8 bg-[#E8C55B] shadow-[0_0_10px_#E8C55B]'
+                                  : 'w-2.5 bg-white/30'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="lg:col-span-4 p-7 flex flex-col justify-between bg-gradient-to-b from-[#1E222A] to-[#15181E]">
+                      <div>
+                        <div className="flex items-center gap-2 font-rounded text-xs font-black text-[#EAE8E3] mb-4">
+                          <IconVolume2 className="h-4 w-4 text-[#E8C55B]" />
+                          <span>TRAILER CHAPTERS // 預告章節</span>
+                        </div>
+                        <div className="space-y-3.5">
+                          {TRAILER_SCENES.map((scene, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => {
+                                setActiveSceneIndex(idx);
+                                setIsPlayingPreview(false);
+                              }}
+                              className={`w-full text-left rounded-xl border p-4 transition-all ${
+                                activeSceneIndex === idx
+                                  ? 'border-[#E8C55B]/75 bg-gradient-to-r from-[#E8C55B]/15 via-[#252A34] to-[#1B1E24] text-[#EAE8E3] shadow-[0_8px_22px_rgba(0,0,0,0.45)]'
+                                  : 'border-white/10 bg-[#14171C]/80 text-[#A4A19A] hover:border-white/25 hover:text-[#EAE8E3]'
+                              }`}
+                            >
+                              <div
+                                className={`font-rounded text-[11px] font-black ${
+                                  activeSceneIndex === idx ? 'text-[#E8C55B]' : 'text-[#8C8982]'
+                                }`}
+                              >
+                                {scene.reel}
+                              </div>
+                              <div className="mt-1 text-sm font-black leading-snug">
+                                {scene.title}
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="mt-6 rounded-xl border border-white/10 bg-gradient-to-br from-[#1B1F26] to-[#121418] p-4 text-xs text-[#A4A19A] leading-7">
+                        💡 <strong className="text-[#E8C55B]">導演筆記：</strong>塚原亞由子導演在每集尾聲精準計算主題曲〈Lemon〉切入的秒數，讓壓抑的情感隨著前奏瞬間釋放。
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </SpotlightSection>
+
+          {/* 5. 演員介紹 */}
+          <SpotlightSection
+            id="cast"
+            spotlightColor="rgba(232, 197, 91, 0.14)"
+            className="py-20 sm:py-24 bg-gradient-to-b from-[#111317] via-[#151820] to-[#111317]"
+          >
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(circle at 80% 20%, rgba(232, 197, 91, 0.08) 0%, transparent 50%), radial-gradient(circle at 20% 80%, rgba(68, 96, 134, 0.12) 0%, transparent 55%)',
+              }}
+            />
+            <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <BlurFade>
+                <PosterSectionHeading
+                  sectionCode="03 // CAST & CHARACTERS"
+                  solidPrefix="主要角色與"
+                  hollowSuffix="演員名鑑"
+                  subtitle="完整收錄海報六位核心人物（石原聰美、井浦新、窪田正孝、市川實日子、松重豐、藥師丸博子），點擊卡片即可閱讀完整角色檔案。"
+                />
+              </BlurFade>
+
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+                {CAST_MEMBERS.map((member, index) => (
+                  <BlurFade key={member.id} delay={index * 70}>
+                    <MagicCard
+                      onClick={() => setSelectedCast(member)}
+                      className="group h-full cursor-pointer flex flex-col justify-between p-7 sm:p-9"
+                    >
+                      <div>
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
+                          <div className="flex items-center gap-4">
+                            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/12 bg-gradient-to-br from-[#262C36] to-[#14171D] text-3xl shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_8px_20px_rgba(0,0,0,0.55)] transition-transform duration-300 group-hover:scale-105 group-hover:border-[#E8C55B]/60">
+                              {member.iconSymbol}
+                            </div>
+                            <div>
+                              <div className="flex flex-wrap items-center gap-2.5">
+                                <h3 className="text-2xl font-black tracking-tight text-[#EAE8E3]">
+                                  {member.character}
+                                </h3>
+                                <span className="rounded-full border border-[#E8C55B]/45 bg-[#E8C55B]/15 px-2.5 py-0.5 text-[11px] font-black text-[#E8C55B]">
+                                  {member.stampText}
+                                </span>
+                              </div>
+                              <p className="mt-1.5 text-sm font-bold text-[#B7B4AC]">
+                                {member.name}
+                                <span className="ml-2 font-rounded text-xs font-semibold text-[#8C8982]">
+                                  {member.jpName}
+                                </span>
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex sm:flex-col items-start sm:items-end justify-between gap-1.5">
+                            <span className="font-rounded text-[11px] font-black tracking-wider text-[#9E9B93]">
+                              {member.badge}
+                            </span>
+                            <span
+                              className={`inline-block rounded-lg px-2.5 py-1 text-xs font-bold border border-white/12 shadow-xs ${member.uniformColor}`}
+                            >
+                              {member.role}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="mt-6 space-y-5">
+                          <blockquote className="rounded-r-xl border-l-4 border-[#E8C55B] bg-gradient-to-r from-[#E8C55B]/10 via-[#15181E] to-[#13151A] px-4 py-3.5 text-base font-black text-[#EAE8E3] leading-7">
+                            {member.quote}
+                          </blockquote>
+
+                          <p className="text-base text-[#B7B4AC] leading-[1.85]">
+                            {member.shortBio}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-7 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+                        <div className="flex flex-wrap gap-2">
+                          {member.specialties.map((spec) => (
+                            <span
+                              key={spec}
+                              className="rounded-lg border border-white/10 bg-[#14171C]/90 px-2.5 py-1 text-xs font-bold text-[#A4A19A]"
+                            >
+                              #{spec}
+                            </span>
+                          ))}
+                        </div>
+
+                        <span className="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-gradient-to-b from-[#282E38] to-[#1B1F26] px-4 py-2 text-xs font-black text-[#E8C55B] shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] group-hover:border-[#E8C55B] group-hover:from-[#F2D372] group-hover:to-[#D4AE3E] group-hover:text-[#141619] transition-all">
+                          <span>查看完整角色檔案 →</span>
+                        </span>
+                      </div>
+                    </MagicCard>
+                  </BlurFade>
+                ))}
+              </div>
+            </div>
+          </SpotlightSection>
+
+          {/* 6. 上映與製作資訊 */}
+          <SpotlightSection
+            id="info"
+            spotlightColor="rgba(232, 197, 91, 0.14)"
+            className="py-20 sm:py-24 border-t border-white/10 bg-gradient-to-b from-[#151820] via-[#171B23] to-[#101216]"
+          >
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(ellipse 60% 45% at 50% 0%, rgba(232, 197, 91, 0.08) 0%, transparent 65%)',
+              }}
+            />
+            <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+              <BlurFade>
+                <PosterSectionHeading
+                  sectionCode="04 // BROADCAST & AWARDS"
+                  solidPrefix="上映資訊與"
+                  hollowSuffix="得獎紀錄"
+                />
+              </BlurFade>
+
+              <div className="grid grid-cols-2 gap-5 sm:grid-cols-4 mb-12">
+                <div className="rounded-2xl border border-white/10 bg-gradient-to-b from-[#232832]/90 to-[#16191F] p-6 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_10px_28px_rgba(0,0,0,0.5)]">
+                  <div className="text-3xl sm:text-4xl text-[#EAE8E3]">
+                    <NumberTicker value={2018} />
+                  </div>
+                  <div className="mt-2 text-xs sm:text-sm font-bold text-[#9E9B93]">日本 TBS 首播年份</div>
+                </div>
+                <div className="rounded-2xl border border-[#E8C55B]/55 bg-gradient-to-b from-[#E8C55B]/22 via-[#E8C55B]/12 to-[#181B21] p-6 text-center shadow-[inset_0_1px_0_rgba(232,197,91,0.35),0_10px_30px_rgba(232,197,91,0.12)]">
+                  <div className="text-3xl sm:text-4xl text-[#E8C55B] drop-shadow-[0_0_12px_rgba(232,197,91,0.35)]">
+                    <NumberTicker value={10} suffix=" 集" />
+                  </div>
+                  <div className="mt-2 text-xs sm:text-sm font-bold text-[#EAE8E3]">完整播出集數</div>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-gradient-to-b from-[#232832]/90 to-[#16191F] p-6 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_10px_28px_rgba(0,0,0,0.5)]">
+                  <div className="text-3xl sm:text-4xl text-[#EAE8E3]">
+                    <NumberTicker value={9.4} decimals={1} suffix=" 分" />
+                  </div>
+                  <div className="mt-2 text-xs sm:text-sm font-bold text-[#9E9B93]">觀眾綜合口碑評分</div>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-gradient-to-b from-[#232832]/90 to-[#16191F] p-6 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_10px_28px_rgba(0,0,0,0.5)]">
+                  <div className="text-3xl sm:text-4xl text-[#EA97A1]">
+                    <NumberTicker value={6} suffix=" 項" />
+                  </div>
+                  <div className="mt-2 text-xs sm:text-sm font-bold text-[#9E9B93]">日劇學院賞大獎</div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+                <MagicCard className="lg:col-span-7 p-7 sm:p-9">
+                  <div className="flex items-center gap-2.5 text-xl font-black text-[#EAE8E3] mb-6 pb-4 border-b border-white/10">
+                    <IconTv className="h-5 w-5 text-[#E8C55B]" />
+                    <span>播映與主創團隊規格表</span>
+                  </div>
+
+                  <dl className="divide-y divide-white/10 text-base">
+                    <div className="py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
+                      <dt className="text-[#9E9B93] text-sm font-bold">劇名（日文 / 英文）</dt>
+                      <dd className="font-black text-[#EAE8E3]">法醫女王（アンナチュラル / Unnatural）</dd>
+                    </div>
+                    <div className="py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
+                      <dt className="text-[#9E9B93] text-sm font-bold">首播日期與時段</dt>
+                      <dd className="font-black text-[#EAE8E3]">2018年1月12日 – 3月16日（週五 22:00）</dd>
+                    </div>
+                    <div className="py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
+                      <dt className="text-[#9E9B93] text-sm font-bold">首播電視台</dt>
+                      <dd className="font-black text-[#EAE8E3]">日本 TBS 電視台</dd>
+                    </div>
+                    <div className="py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
+                      <dt className="text-[#9E9B93] text-sm font-bold">編劇</dt>
+                      <dd className="font-black text-[#E8C55B]">野木亞紀子</dd>
+                    </div>
+                    <div className="py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
+                      <dt className="text-[#9E9B93] text-sm font-bold">導演</dt>
+                      <dd className="font-black text-[#EAE8E3]">塚原亞由子、竹村謙太郎、村尾嘉昭</dd>
+                    </div>
+                    <div className="py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
+                      <dt className="text-[#9E9B93] text-sm font-bold">配樂與主題曲</dt>
+                      <dd className="font-black text-[#EA97A1]">得田真裕 / 米津玄師〈Lemon〉</dd>
+                    </div>
+                  </dl>
+
+                  <div className="mt-6 pt-5 border-t border-white/10">
+                    <div className="flex items-center gap-2 text-xs font-black text-[#9E9B93] mb-3">
+                      <IconCalendar className="h-4 w-4 text-[#E8C55B]" />
+                      <span>台灣正版線上看串流平台</span>
+                    </div>
+                    <div className="flex flex-wrap gap-2.5 text-xs">
+                      {['KKTV', 'friDay 影音', 'Netflix', 'Hami Video', 'LINE TV'].map((platform) => (
+                        <span
+                          key={platform}
+                          className="rounded-lg border border-white/12 bg-gradient-to-b from-[#1E222A] to-[#13151A] px-3.5 py-1.5 font-black text-[#EAE8E3] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                        >
+                          {platform}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </MagicCard>
+
+                <MagicCard className="lg:col-span-5 p-7 sm:p-9">
+                  <div className="flex items-center gap-2.5 text-xl font-black text-[#E8C55B] mb-6 pb-4 border-b border-white/10">
+                    <IconAward className="h-5 w-5" />
+                    <span>第96回日劇學院賞 橫掃六冠</span>
+                  </div>
+
+                  <ul className="divide-y divide-white/10 text-sm sm:text-base">
+                    {[
+                      { award: '最佳作品獎', winner: '《法醫女王 UNNATURAL》' },
+                      { award: '最佳女主角獎', winner: '石原聰美（飾 三澄美琴）' },
+                      { award: '最佳男配角獎', winner: '井浦新（飾 中堂系）' },
+                      { award: '最佳編劇獎', winner: '野木亞紀子' },
+                      { award: '最佳導演獎', winner: '塚原亞由子、竹村謙太郎、村尾嘉昭' },
+                      { award: '最佳電視劇歌曲獎', winner: '米津玄師〈Lemon〉' },
+                    ].map((item) => (
+                      <li key={item.award} className="py-3.5 flex flex-col gap-1">
+                        <span className="text-xs font-bold text-[#9E9B93]">{item.award}</span>
+                        <span className="font-black text-[#EAE8E3]">{item.winner}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </MagicCard>
+              </div>
+            </div>
+          </SpotlightSection>
+
+          {/* FOOTER */}
+          <footer className="border-t border-[#2B3038] bg-[#0F1114] py-10 text-center text-xs text-[#8C8982]">
+            <div className="mx-auto max-w-7xl px-4 space-y-2">
+              <p className="font-rounded font-black tracking-wider text-[#E8C55B]">
+                UNNATURAL // 非自然死亡原因研究所 (UDI LAB)
+              </p>
+              <p>
+                本網站致敬經典日劇《法醫女王》（アンナチュラル）推理懸疑美學，整合 Magic UI 動態特效與 AI 協作導覽功能。
+              </p>
+            </div>
+          </footer>
+
+          {/* MODAL: 演員角色完整檔案 */}
+          {selectedCast && (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4"
+              onClick={() => setSelectedCast(null)}
+            >
+              <div
+                className="relative w-full max-w-lg rounded-2xl border border-[#3A404B] bg-[#1B1E23] p-6 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.85)]"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
+                  type="button"
+                  onClick={() => setSelectedCast(null)}
+                  className="absolute top-4 right-4 rounded-lg border border-[#353B45] bg-[#141619] p-1.5 text-[#EAE8E3] hover:border-[#E8C55B] hover:text-[#E8C55B]"
+                  aria-label="關閉視窗"
+                >
+                  <IconX className="h-5 w-5" />
+                </button>
+
+                <div className="flex items-center gap-3">
+                  <span className="font-rounded text-xs font-black text-[#9E9B93]">{selectedCast.badge}</span>
+                  <span className="rounded-full border border-[#E8C55B]/45 bg-[#E8C55B]/15 px-2.5 py-0.5 text-[10px] font-black text-[#E8C55B]">
+                    {selectedCast.stampText}
+                  </span>
+                </div>
+
+                <div className="mt-4 flex items-center gap-4">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#353B45] bg-[#141619] text-3xl">
+                    {selectedCast.iconSymbol}
+                  </div>
+                  <div>
+                    <h3 className="text-2xl font-black text-[#EAE8E3]">{selectedCast.character}</h3>
+                    <p className="text-sm font-bold text-[#B7B4AC]">
+                      演員：{selectedCast.name}（{selectedCast.jpName}）
+                    </p>
+                    <span className="mt-1 inline-block rounded border border-[#353B45] bg-[#141619] px-2 py-0.5 text-xs font-bold text-[#E8C55B]">
+                      {selectedCast.role}
+                    </span>
+                  </div>
+                </div>
+
+                <blockquote className="mt-5 rounded-r-xl border-l-4 border-[#E8C55B] bg-[#141619] p-3.5 text-sm font-black text-[#EAE8E3]">
+                  {selectedCast.quote}
+                </blockquote>
+
+                <p className="mt-4 text-sm leading-relaxed text-[#C7C3BA]">{selectedCast.bio}</p>
+
+                <div className="mt-6 pt-5 border-t border-[#2E333C] flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex flex-wrap gap-2">
+                    {selectedCast.specialties.map((s) => (
+                      <span
+                        key={s}
+                        className="rounded-lg border border-[#2F343D] bg-[#141619] px-3 py-1 text-xs font-bold text-[#A4A19A]"
+                      >
+                        #{s}
+                      </span>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCast(null)}
+                    className="rounded-xl bg-[#E8C55B] px-5 py-2.5 text-xs font-black text-[#141619] hover:bg-[#F2D372] transition-colors"
+                  >
+                    關閉角色檔案
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* DRAWER: UDI AI 協作劇情導覽助手 */}
+          {aiDrawerOpen && (
+            <div
+              className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-xs"
+              onClick={() => setAiDrawerOpen(false)}
+            >
+              <div
+                className="flex h-full w-full max-w-md flex-col border-l border-[#2F343D] bg-[#181B20] shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center justify-between border-b border-[#2B3038] bg-[#111316] px-5 py-4 text-[#EAE8E3]">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#E8C55B] text-[#141619]">
+                      <IconMessageSquare className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-black text-[#EAE8E3]">UDI AI 協作劇情導覽</h3>
+                      <p className="font-rounded text-[10px] font-bold text-[#9E9B93]">
+                        UNNATURAL ARCHIVE ASSISTANT
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setAiDrawerOpen(false)}
+                    className="rounded-lg border border-[#323842] bg-[#1B1E23] p-1 text-[#EAE8E3] hover:border-[#E8C55B] hover:text-[#E8C55B]"
+                  >
+                    <IconX className="h-5 w-5" />
+                  </button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-[#141619]">
+                  {aiMessages.map((msg, idx) => (
+                    <div
+                      key={idx}
+                      className={`rounded-2xl border p-3.5 text-sm leading-relaxed whitespace-pre-line ${
+                        msg.role === 'user'
+                          ? 'ml-8 border-[#E8C55B]/50 bg-[#E8C55B]/15 text-[#EAE8E3]'
+                          : 'mr-4 border-[#2F343D] bg-[#1B1E23] text-[#D2CFC8]'
+                      }`}
+                    >
+                      {msg.text}
+                    </div>
+                  ))}
+                </div>
+
+                <div className="border-t border-[#2B3038] px-4 py-3 bg-[#181B20]">
+                  <div className="text-[11px] font-black text-[#9E9B93] mb-2">快速詢問 UDI 檔案：</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      '主題曲〈Lemon〉的幕後意義？',
+                      '什麼是紅色金魚事件？',
+                      '推薦必看的經典集數！',
+                      '野木亞紀子共享宇宙是什麼？',
+                    ].map((q) => (
+                      <button
+                        key={q}
+                        type="button"
+                        onClick={() => handleAskAI(q)}
+                        className="rounded-full border border-[#323842] bg-[#1F2329] px-3 py-1 text-xs font-bold text-[#D2CFC8] hover:border-[#E8C55B] hover:text-[#E8C55B] transition-colors"
+                      >
+                        {q}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleAskAI();
+                  }}
+                  className="flex items-center gap-2 border-t border-[#2B3038] p-4 bg-[#111316]"
+                >
+                  <input
+                    type="text"
+                    value={aiInput}
+                    onChange={(e) => setAiInput(e.target.value)}
+                    placeholder="輸入想查詢的《法醫女王》劇情或角色..."
+                    className="flex-1 rounded-xl border border-[#323842] bg-[#1B1E23] px-3.5 py-2.5 text-sm font-medium text-[#EAE8E3] placeholder-[#7C7972] focus:border-[#E8C55B] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="rounded-xl bg-[#E8C55B] p-2.5 text-[#141619] hover:bg-[#F2D372] transition-colors"
+                    aria-label="送出問題"
+                  >
+                    <IconSend className="h-4 w-4" />
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
